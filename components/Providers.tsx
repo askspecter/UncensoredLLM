@@ -2,7 +2,8 @@
 import { createContext, useContext, useMemo } from "react";
 import { PrivyProvider, usePrivy, useWallets } from "@privy-io/react-auth";
 import { encodeFunctionData, erc20Abi } from "viem";
-import { USDG, robinhood } from "@/lib/chain";
+import { USDC, elysium } from "@/lib/chain";
+import { robinhood } from "@/lib/robinhood";
 
 const APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
 
@@ -21,12 +22,12 @@ type Auth = {
   connectWallet: () => void;
   /** Signs a plain-text message with the connected wallet. */
   signMessage: (message: string) => Promise<{ address: string; signature: string }>;
-  /** Sends `units` of USDG on Robinhood Chain from the connected wallet; resolves to the tx hash. */
-  sendUsdg: (to: `0x${string}`, units: bigint) => Promise<string>;
+  /** Sends `units` of USDC on Elysium from the connected wallet; resolves to the tx hash. */
+  sendUsdc: (to: `0x${string}`, units: bigint) => Promise<string>;
   /** Addresses of every connected EVM wallet. */
   walletAddresses: string[];
-  /** Sends a transaction on Robinhood Chain from `from` (a connected wallet); resolves to the tx hash. */
-  sendTx: (from: string, tx: { to: `0x${string}`; data: `0x${string}`; value?: bigint; gas?: bigint }) => Promise<`0x${string}`>;
+  /** Sends a transaction from `from` (a connected wallet), on Elysium unless `chainId` says otherwise; resolves to the tx hash. */
+  sendTx: (from: string, tx: { to: `0x${string}`; data: `0x${string}`; value?: bigint; gas?: bigint; chainId?: number }) => Promise<`0x${string}`>;
 };
 
 // Local testing without Privy: NEXT_PUBLIC_DEV_USER signs you in as that id (server needs DEV_AUTH_BYPASS=1).
@@ -45,7 +46,7 @@ const disabled: Auth = {
   authHeaders: async (): Promise<Record<string, string>> => (DEV_USER ? { "x-dev-user": DEV_USER } : {}),
   walletAddress: DEV_WALLET,
   connectWallet: () => {},
-  sendUsdg: async () => { throw new Error("Wallet sign-in is not configured"); },
+  sendUsdc: async () => { throw new Error("Wallet sign-in is not configured"); },
   walletAddresses: [],
   sendTx: async () => { throw new Error("Wallet sign-in is not configured"); },
   signMessage: async () => { throw new Error("Wallet sign-in is not configured"); },
@@ -82,18 +83,18 @@ function PrivyBridge({ children }: { children: React.ReactNode }) {
       const signature = (await provider.request({ method: "personal_sign", params: [message, wallet.address] })) as string;
       return { address: wallet.address, signature };
     },
-    sendUsdg: async (to, units) => {
+    sendUsdc: async (to, units) => {
       if (!wallet) throw new Error("Connect a wallet first");
-      await wallet.switchChain(robinhood.id);
+      await wallet.switchChain(elysium.id);
       const provider = await wallet.getEthereumProvider();
       const data = encodeFunctionData({ abi: erc20Abi, functionName: "transfer", args: [to, units] });
-      return (await provider.request({ method: "eth_sendTransaction", params: [{ from: wallet.address, to: USDG, data }] })) as string;
+      return (await provider.request({ method: "eth_sendTransaction", params: [{ from: wallet.address, to: USDC, data }] })) as string;
     },
     walletAddresses: wallets.map((w) => w.address),
     sendTx: async (from, tx) => {
       const w = wallets.find((x) => x.address.toLowerCase() === from.toLowerCase());
       if (!w) throw new Error(`Connect ${from.slice(0, 6)}…${from.slice(-4)} first`);
-      await w.switchChain(robinhood.id);
+      await w.switchChain(tx.chainId ?? elysium.id);
       const provider = await w.getEthereumProvider();
       const extra = { ...(tx.value ? { value: `0x${tx.value.toString(16)}` } : {}), ...(tx.gas ? { gas: `0x${tx.gas.toString(16)}` } : {}) };
       return (await provider.request({ method: "eth_sendTransaction", params: [{ from: w.address, to: tx.to, data: tx.data, ...extra }] })) as `0x${string}`;
@@ -109,11 +110,11 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       appId={APP_ID}
       config={{
         loginMethods: ["google", "email", "wallet"],
-        supportedChains: [robinhood],
-        defaultChain: robinhood,
+        supportedChains: [elysium, robinhood],
+        defaultChain: elysium,
         appearance: {
-          theme: "#0d110c",
-          accentColor: "#a8fb28",
+          theme: "light",
+          accentColor: "#1d2913",
           logo: "/beeper-logo.svg",
           landingHeader: "Sign in to Beeper",
           walletChainType: "ethereum-only",

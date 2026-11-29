@@ -32,10 +32,10 @@ export default async function Analytics() {
             ))}
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <BarChart title="Credit sold" data={m.credit} keys={["USDG", "Card"]} />
+            <BarChart title="Credit sold" data={m.credit} keys={["USDC", "Card"]} />
             <BarChart title="Gateway spend" data={m.spend} keys={["Uncensored", "Other"]} />
             <BarChart title="Tokens served" data={m.tokens} keys={["Uncensored", "Other"]} format="num" />
-            <BarChart title="Purchases" data={m.purchases} keys={["USDG", "Card"]} format="num" />
+            <BarChart title="Purchases" data={m.purchases} keys={["USDC", "Card"]} format="num" />
           </div>
         </>
       )}

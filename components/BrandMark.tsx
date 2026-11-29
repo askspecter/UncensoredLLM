@@ -10,13 +10,13 @@ const SHAPES = (
   </>
 );
 
-export default function BrandMark({ className = "", glow = true }: { className?: string; glow?: boolean }) {
+export default function BrandMark({ className = "" }: { className?: string; glow?: boolean }) {
   const id = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 71 46" className={className} aria-hidden style={glow ? { filter: "drop-shadow(0 0 4px rgba(168,251,40,.3))" } : undefined}>
+    <svg viewBox="0 0 71 46" className={className} aria-hidden>
       <defs><clipPath id={`bm${id}`}>{SHAPES}</clipPath></defs>
-      <g fill="#a8fb28">{SHAPES}</g>
-      <g clipPath={`url(#bm${id})`} fill="#7fbf16">
+      <g fill="#1d2913">{SHAPES}</g>
+      <g clipPath={`url(#bm${id})`} fill="#3a5228">
         {Array.from({ length: 36 }, (_, i) => <rect key={i} x="0" y={i * 1.3 + 0.95} width="71" height="0.35" />)}
       </g>
     </svg>

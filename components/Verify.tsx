@@ -1,10 +1,11 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { createPublicClient, getAddress, http } from "viem";
-import { explorerTx, robinhood } from "@/lib/chain";
+import { elysium } from "@/lib/chain";
+import { findAnchorTx } from "@/lib/robinhood";
 import { anchorData, decodeReceipt, foldProof, hashOutput, leafOf, receiptSigner, type SignedReceipt } from "@/lib/receipts-core";
 
-const client = createPublicClient({ chain: robinhood, transport: http(process.env.NEXT_PUBLIC_ROBINHOOD_RPC_URL || undefined) });
+const client = createPublicClient({ chain: elysium, transport: http(process.env.NEXT_PUBLIC_ELYSIUM_RPC_URL || undefined) });
 type Check = { label: string; ok: boolean | null; detail: string };
 
 export default function Verify() {
@@ -34,14 +35,15 @@ export default function Verify() {
       const res = await fetch(`/api/receipts/${r.id}?h=${r.outputHash}`);
       const p = res.ok ? await res.json() : null;
       if (!p) out.push({ label: "On Beeper's books", ok: false, detail: "No such receipt" });
-      else if (!p.anchored) out.push({ label: "Written on chain", ok: null, detail: `The ${p.day} batch is committed to Robinhood Chain after the day closes (00:20 UTC)` });
+      else if (!p.anchored) out.push({ label: "Written on chain", ok: null, detail: `The ${p.day} batch is committed to Elysium after the day closes (00:20 UTC)` });
       else {
         const rootOk = foldProof(leafOf(r), p.proof) === p.root;
         out.push({ label: "In the day's Merkle root", ok: rootOk, detail: rootOk ? `${p.proof.length} proof steps up to ${p.root.slice(0, 18)}…` : "Proof doesn't lead to the published root" });
-        const tx = await client.getTransaction({ hash: p.tx }).catch(() => null);
+        const found = await findAnchorTx(p.tx, client);
+        const tx = found?.tx;
         const chainOk = Boolean(tx && signer && getAddress(tx.from) === getAddress(signer) && tx.input.toLowerCase() === anchorData(p.day, p.root).toLowerCase());
-        out.push({ label: "Root written on Robinhood Chain", ok: chainOk, detail: chainOk ? `Block ${tx!.blockNumber}, sent by Beeper's signing wallet` : "The anchor transaction doesn't match" });
-        if (chainOk) out.push({ label: "Transaction", ok: true, detail: p.tx });
+        out.push({ label: `Root written on ${found?.chain ?? "chain"}`, ok: chainOk, detail: chainOk ? `Block ${tx!.blockNumber}, sent by Beeper's signing wallet` : "The anchor transaction doesn't match" });
+        if (chainOk) out.push({ label: "Transaction", ok: true, detail: found!.url });
       }
     } catch (e) {
       out.push({ label: "Check failed", ok: false, detail: (e as Error).message.slice(0, 120) });
@@ -65,7 +67,7 @@ export default function Verify() {
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder="Paste the answer to prove this receipt is for it"
           className="mt-1 w-full rounded-md border border-line bg-ink p-3 text-sm outline-none focus:border-ember" />
         <button onClick={() => run(input, text)} disabled={!input.trim() || busy} className="btn btn-primary mt-3 w-full disabled:opacity-50">{busy ? "Checking…" : "Verify"}</button>
-        <p className="mt-3 text-xs text-mute">Every check runs in your browser against Robinhood Chain. Beeper only supplies the proof.</p>
+        <p className="mt-3 text-xs text-mute">Every check runs in your browser against Elysium. Beeper only supplies the proof.</p>
       </div>
       <div className="card p-5">
         {receipt ? (
@@ -85,7 +87,7 @@ export default function Verify() {
                 <div className="min-w-0">
                   <p className="text-bone">{c.label}</p>
                   {c.label === "Transaction"
-                    ? <a href={explorerTx(c.detail)} target="_blank" rel="noreferrer" className="block truncate font-mono text-xs text-ember-soft underline">{c.detail}</a>
+                    ? <a href={c.detail} target="_blank" rel="noreferrer" className="block truncate font-mono text-xs text-ember-soft underline">{c.detail}</a>
                     : <p className="break-words text-xs text-mute">{c.detail}</p>}
                 </div>
               </li>

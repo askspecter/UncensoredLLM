@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPublicClient, encodeFunctionData, erc20Abi, formatUnits, http, parseUnits } from "viem";
 import { useAuth } from "./Providers";
-import { USDG, explorerTx, robinhood } from "@/lib/chain";
-import { HOOK_ADMIN } from "@/lib/hook";
+import { ADMIN_WALLET } from "@/lib/chain";
+import { USDG, robinhood, robinhoodTx as explorerTx } from "@/lib/robinhood";
 import { ORBIO_EXCHANGE, ORBIO_EXCHANGE_ABI, ORBIO_MAX_FILLS, beneficiaryOf } from "@/lib/orbio-core";
 
 const client = createPublicClient({ chain: robinhood, transport: http(process.env.NEXT_PUBLIC_ROBINHOOD_RPC_URL || undefined) });
@@ -19,11 +19,11 @@ export default function AdminOrbio() {
   const [running, setRunning] = useState("");
   const [done, setDone] = useState<string[]>([]);
   const [error, setError] = useState("");
-  const isAdmin = auth.walletAddresses.some((a) => a.toLowerCase() === HOOK_ADMIN.toLowerCase());
+  const isAdmin = auth.walletAddresses.some((a) => a.toLowerCase() === ADMIN_WALLET.toLowerCase());
 
   const load = useCallback(() => {
     fetch("/api/orbio").then((r) => r.json()).then(setStatus).catch(() => {});
-    client.readContract({ address: USDG, abi: erc20Abi, functionName: "balanceOf", args: [HOOK_ADMIN] }).then(setUsdg).catch(() => {});
+    client.readContract({ address: USDG, abi: erc20Abi, functionName: "balanceOf", args: [ADMIN_WALLET] }).then(setUsdg).catch(() => {});
   }, []);
   useEffect(load, [load]);
 
@@ -50,7 +50,7 @@ export default function AdminOrbio() {
       ];
       for (const s of steps) {
         setRunning(`${s.label}: confirm in your wallet`);
-        const hash = await auth.sendTx(HOOK_ADMIN, s);
+        const hash = await auth.sendTx(ADMIN_WALLET, { ...s, chainId: robinhood.id });
         setRunning(`${s.label}: waiting for the chain`);
         const r = await client.waitForTransactionReceipt({ hash });
         if (r.status !== "success") throw new Error(`${s.label} failed on chain`);
@@ -86,7 +86,7 @@ export default function AdminOrbio() {
         {usdg !== null && <p className="mt-3 font-mono text-xs text-mute">Admin wallet holds {Number(formatUnits(usdg, 6)).toLocaleString()} USDG</p>}
         {!isAdmin && (
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <p className="text-sm text-warn">Connect the admin wallet {short(HOOK_ADMIN)}.</p>
+            <p className="text-sm text-warn">Connect the admin wallet {short(ADMIN_WALLET)}.</p>
             <button onClick={() => (auth.authenticated ? auth.connectWallet() : auth.login())} className="btn btn-ghost h-9 text-sm">Connect wallet</button>
           </div>
         )}

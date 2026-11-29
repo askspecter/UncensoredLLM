@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ORBIO_ACCOUNT, ORBIO_EXCHANGE, ORBIO_EXCHANGE_ABI, ORBIO_MAX_FILLS, orbioBalance, orbioEnabled } from "@/lib/orbio";
-import { chainClient } from "@/lib/server-wallet";
+import { robinhoodClient as chainClient } from "@/lib/robinhood";
 
 export const dynamic = "force-dynamic";
 

@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 type Row = { handle: string; value: number; count: number };
-const MEDAL = ["text-warn", "text-[#c9ccd1]", "text-[#d08a5a]"];
+const MEDAL = ["text-warn", "text-[#4d5a52]", "text-[#7a4520]"];
 const fmtTokens = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`);
 
 export default function Leaderboard({ buyers, users }: { buyers: Row[]; users: Row[] }) {

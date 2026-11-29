@@ -12,6 +12,7 @@ import { ImageError, generateImages } from "./images";
 import { receiptWithProof } from "./bills";
 import { RECEIPT_SIGNER, anchorData, decodeReceipt, encodeReceipt, foldProof, hashOutput, leafOf, receiptSigner, type SignedReceipt } from "./receipts";
 import { chainClient } from "./server-wallet";
+import { findAnchorTx } from "./robinhood";
 
 type Owner = { userId: string; keyId: string | null } | null;
 const text = (t: string, isError = false) => ({ content: [{ type: "text" as const, text: t }], ...(isError ? { isError: true } : {}) });
@@ -112,7 +113,7 @@ export function beeperMcp(owner: Owner) {
 
   server.registerTool("verify_receipt", {
     title: "Verify a Proof of Bill receipt",
-    description: "Checks a Beeper receipt: signed by Beeper's wallet, included in its day's Merkle root, and that root written on Robinhood Chain. Optionally checks it covers a given answer text.",
+    description: "Checks a Beeper receipt: signed by Beeper's wallet, included in its day's Merkle root, and that root written on Elysium. Optionally checks it covers a given answer text.",
     inputSchema: {
       receipt: z.string().describe("The receipt (base64), or a https://usebeeper.io/verify#… link"),
       answer: z.string().optional().describe("The answer text, to prove the receipt is for it"),
@@ -132,9 +133,10 @@ export function beeperMcp(owner: Owner) {
     else if (!p.anchored) lines.push(`… The ${p.day} batch is written on chain after the day closes (00:20 UTC)`);
     else {
       lines.push(foldProof(leafOf(r), p.proof) === p.root ? `✓ In the ${p.day} Merkle root ${p.root}` : "✕ Proof does not reach the published root");
-      const tx = await chainClient.getTransaction({ hash: p.tx as `0x${string}` }).catch(() => null);
+      const found = await findAnchorTx(p.tx as `0x${string}`, chainClient);
+      const tx = found?.tx;
       const ok = tx && RECEIPT_SIGNER && getAddress(tx.from) === getAddress(RECEIPT_SIGNER) && tx.input.toLowerCase() === anchorData(p.day, p.root).toLowerCase();
-      lines.push(ok ? `✓ Root written on Robinhood Chain: https://robinhoodchain.blockscout.com/tx/${p.tx}` : "✕ Anchor transaction does not match");
+      lines.push(ok ? `✓ Root written on ${found!.chain}: ${found!.url}` : "✕ Anchor transaction does not match");
     }
     return text(lines.join("\n"));
   });

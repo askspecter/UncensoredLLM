@@ -38,15 +38,15 @@ export default function AdminPayouts() {
     <>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <div className="card p-5"><p className="text-sm text-mute">Pending payouts</p><p className="mt-1 font-serif text-4xl">{pending.length}</p></div>
-        <div className="card p-5"><p className="text-sm text-mute">USDG owed to sellers</p><p className="mt-1 font-serif text-4xl">${owed.toFixed(2)}</p></div>
+        <div className="card p-5"><p className="text-sm text-mute">USDC owed to sellers</p><p className="mt-1 font-serif text-4xl">${owed.toFixed(2)}</p></div>
       </div>
-      <p className="mt-4 text-sm text-mute">Send each amount in USDG on Robinhood Chain from the treasury wallet, then paste the transaction hash to mark it paid.</p>
+      <p className="mt-4 text-sm text-mute">Send each amount in USDC on Elysium from the treasury wallet, then paste the transaction hash to mark it paid.</p>
       <div className="mt-4 space-y-3">
         {rows.length === 0 && <p className="card p-6 text-center text-mute">No payouts yet.</p>}
         {rows.map((p) => (
           <div key={p.id} className="card p-5 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-serif text-2xl">{p.amount.toFixed(6)} USDG</span>
+              <span className="font-serif text-2xl">{p.amount.toFixed(6)} USDC</span>
               <span className="flex items-center gap-2">
                 <span className="rounded border border-line px-2 py-0.5 font-mono text-[10px] uppercase text-mute">{p.kind === "affiliate" ? "affiliate" : "seller"}</span>
                 <span className={p.status === "paid" ? "text-moss" : "text-warn"}>{p.status}</span>

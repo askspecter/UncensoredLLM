@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./Providers";
-import { explorerTx, formatUsdg } from "@/lib/chain";
+import { explorerTx, formatUsdc } from "@/lib/chain";
 
 type Key = { id: string; name: string; prefix: string; created_at: string; last_used_at: string | null };
 type Me = {
@@ -23,7 +23,7 @@ function OrderExtras({ o }: { o: OrderRow }) {
   return (
     <>
       {o.status === "pending" && o.checkout_url && <a href={o.checkout_url} className="ml-2 font-sans text-xs text-ember-soft underline">pay</a>}
-      {o.status === "pending" && o.pay_units && <span className="ml-2 font-sans text-xs text-mute">send {formatUsdg(o.pay_units)} USDG</span>}
+      {o.status === "pending" && o.pay_units && <span className="ml-2 font-sans text-xs text-mute">send {formatUsdc(o.pay_units)} USDC</span>}
       {o.tx_hash && o.payment_method === "usdg" && <a href={explorerTx(o.tx_hash)} target="_blank" rel="noreferrer" className="ml-2 font-sans text-xs text-ember-soft underline">tx</a>}
     </>
   );
@@ -58,7 +58,7 @@ export default function Account() {
   useEffect(() => {
     if (!hasPending) return;
     const tick = async () => {
-      // USDG payments are detected by checking the chain for each open order.
+      // USDC payments are detected by checking the chain for each open order.
       const open = me?.orders.filter((o) => o.status === "pending" && o.payment_method === "usdg") ?? [];
       await Promise.all(open.map((o) => api(`/api/orders/${o.id}/confirm`, { method: "POST", body: "{}" }).catch(() => null)));
       await load();

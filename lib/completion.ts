@@ -19,8 +19,8 @@ function priceOf(model: Model, u: Usage) {
 }
 
 /**
- * Runs a chat completion for `owner`. `parsed` is the request body when the caller already read it (x402),
- * `headers` are extra response headers (x402's PAYMENT-RESPONSE).
+ * Runs a chat completion for `owner`. `parsed` is the request body when the caller already read it,
+ * `headers` are extra response headers.
  */
 export async function complete(req: Request, owner: { userId: string; keyId: string | null }, parsed?: unknown, headers: Record<string, string> = {}) {
   const body = (parsed ?? await req.json().catch(() => null)) as Record<string, unknown> | null;

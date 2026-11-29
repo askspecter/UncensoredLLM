@@ -12,7 +12,7 @@ const pixel = VT323({ subsets: ["latin"], weight: "400", variable: "--font-pixel
 
 const SITE = process.env.SITE_URL ?? "https://usebeeper.io";
 const TITLE = "Beeper | Private, uncensored AI";
-const DESCRIPTION = "Ask anything. No filters. No trace. Uncensored chat, images and an OpenAI-compatible API. Credits 10%+ off, pay in USDG or card.";
+const DESCRIPTION = "Ask anything. No filters. No trace. Uncensored chat, images and an OpenAI-compatible API. Credits 10%+ off, pay in USDC or card.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", site: "@usebeeper", creator: "@usebeeper", title: TITLE, description: DESCRIPTION, images: ["/og.png"] },
 };
 
-export const viewport = { themeColor: "#000000" };
+export const viewport = { themeColor: "#a9c88c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

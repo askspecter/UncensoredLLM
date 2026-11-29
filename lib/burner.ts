@@ -1,4 +1,4 @@
-// Burner accounts: no sign-in, the account is just its API key. Created on demand, funded with USDG.
+// Burner accounts: no sign-in, the account is just its API key. Created on demand, funded with USDC.
 import { randomBytes } from "crypto";
 import { sql } from "./db";
 import { createApiKey } from "./keys";

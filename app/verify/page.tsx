@@ -1,12 +1,12 @@
 import PageHeader from "@/components/PageHeader";
 import Verify from "@/components/Verify";
 
-export const metadata = { title: "Proof of Bill | Beeper", description: "Every Beeper answer comes with a signed receipt, committed on Robinhood Chain. Verify what you paid without anyone seeing what you asked." };
+export const metadata = { title: "Proof of Bill | Beeper", description: "Every Beeper answer comes with a signed receipt, committed on Elysium. Verify what you paid without anyone seeing what you asked." };
 
 const STEPS = [
   { t: "Signed receipt", d: "Each answer comes with a receipt: model, tokens, price, time and a hash of the answer. Never the words." },
   { t: "Daily Merkle root", d: "At the end of each UTC day, every receipt is folded into one fingerprint." },
-  { t: "Written on chain", d: "That fingerprint is sent to Robinhood Chain. Once it's there, no bill from that day can change." },
+  { t: "Written on chain", d: "That fingerprint is sent to Elysium. Once it's there, no bill from that day can change." },
 ];
 
 export default function VerifyPage() {

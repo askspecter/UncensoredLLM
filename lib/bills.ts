@@ -1,4 +1,4 @@
-// Proof of Bill, daily side: folds a UTC day's receipts into one Merkle root and writes it to Robinhood Chain.
+// Proof of Bill, daily side: folds a UTC day's receipts into one Merkle root and writes it to Elysium.
 import type { Hex } from "viem";
 import { sql } from "./db";
 import { anchorData, leafOf, merkleProof, merkleRoot, type SignedReceipt } from "./receipts";

@@ -60,7 +60,7 @@ export function ReferralLink() {
 
   async function withdraw(e: React.FormEvent) {
     e.preventDefault();
-    try { const r = await api("/api/affiliate/withdraw", { method: "POST", body: JSON.stringify({ address }) }); setMsg({ ok: `Requested ${usd(r.amount)} USDG.` }); load(); }
+    try { const r = await api("/api/affiliate/withdraw", { method: "POST", body: JSON.stringify({ address }) }); setMsg({ ok: `Requested ${usd(r.amount)} USDC.` }); load(); }
     catch (err) { setMsg({ err: (err as Error).message }); }
   }
 
@@ -77,7 +77,7 @@ export function ReferralLink() {
       </div>
       {d.held > 0 && <p className="mt-2 text-center text-xs text-mute">{usd(d.held)} is in the {d.holdDays}-day hold.</p>}
       <form onSubmit={withdraw} className="mt-4 flex flex-wrap gap-2">
-        <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="0x… payout address (Robinhood Chain)"
+        <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="0x… payout address (Elysium)"
           className="min-w-0 flex-1 rounded border border-line bg-ink px-4 py-2.5 font-mono text-xs outline-none focus:border-ember" />
         <button disabled={d.available < d.minWithdraw} className="btn btn-ghost text-sm disabled:opacity-40">Withdraw {usd(d.available)}</button>
       </form>
@@ -87,7 +87,7 @@ export function ReferralLink() {
         <ul className="mt-4 divide-y divide-line rounded-md border border-line text-sm">
           {d.payouts.map((p) => (
             <li key={p.id} className="flex items-center justify-between p-3 font-mono">
-              <span>{usd(p.amount)} USDG</span>
+              <span>{usd(p.amount)} USDC</span>
               <span className={p.status === "paid" ? "text-moss" : "text-warn"}>
                 {p.status}{p.txHash && <a href={explorerTx(p.txHash)} target="_blank" rel="noreferrer" className="ml-2 font-sans text-xs text-ember-soft underline">tx</a>}
               </span>

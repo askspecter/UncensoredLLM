@@ -1,11 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-// trade.usebeeper.io (any trade.* host) and beeper.trade serve the trading terminal at their root,
-// launch.usebeeper.io the launchpad; every other path is the same app as usebeeper.io.
+// The old trade.* and launch.* subdomains and beeper.trade now land on the home page.
 export function middleware(req: NextRequest) {
   const host = req.headers.get("host")?.split(":")[0] ?? "";
-  if (/^trade\./.test(host) || /(^|\.)beeper\.trade$/.test(host)) return NextResponse.rewrite(new URL("/trade", req.url));
-  if (/^launch\./.test(host)) return NextResponse.rewrite(new URL("/launch", req.url));
+  if (/^(trade|launch)\./.test(host) || /(^|\.)beeper\.trade$/.test(host)) return NextResponse.redirect("https://www.usebeeper.io/", 308);
   return NextResponse.next();
 }
 

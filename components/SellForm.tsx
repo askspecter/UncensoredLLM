@@ -89,7 +89,7 @@ export default function SellForm() {
         </div>
 
         <div>
-          <label htmlFor="payout" className="text-sm text-mute">Payout address (USDG · Robinhood Chain)</label>
+          <label htmlFor="payout" className="text-sm text-mute">Payout address (USDC · Elysium)</label>
           <input id="payout" value={payout} onChange={(e) => setPayout(e.target.value)} placeholder="0x…"
             className="mt-2 w-full rounded-md border border-line bg-ink px-4 py-3 font-mono text-sm outline-none focus:border-ember" />
         </div>
@@ -141,7 +141,7 @@ export default function SellForm() {
             <tbody className="divide-y divide-line font-mono">
               {mine.payouts.map((p) => (
                 <tr key={p.id}>
-                  <td className="p-4">{usd(p.amount)} USDG</td>
+                  <td className="p-4">{usd(p.amount)} USDC</td>
                   <td className="p-4 text-mute">{new Date(p.createdAt).toLocaleDateString()}</td>
                   <td className={`p-4 ${p.status === "paid" ? "text-moss" : "text-warn"}`}>
                     {p.status}{p.txHash && <a href={explorerTx(p.txHash)} target="_blank" rel="noreferrer" className="ml-2 font-sans text-xs text-ember-soft underline">tx</a>}
@@ -150,7 +150,7 @@ export default function SellForm() {
               ))}
             </tbody>
           </table>
-          <p className="border-t border-line p-4 text-xs text-mute">Payouts are sent in USDG on Robinhood Chain, usually within 48 hours of a sale.</p>
+          <p className="border-t border-line p-4 text-xs text-mute">Payouts are sent in USDC on Elysium, usually within 48 hours of a sale.</p>
         </div>
       )}
     </div>

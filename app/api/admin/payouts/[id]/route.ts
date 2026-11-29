@@ -3,7 +3,7 @@ import { isHash } from "viem";
 import { requireAdmin } from "@/lib/admin";
 import { sql } from "@/lib/db";
 
-/** Marks a payout as sent, recording the USDG transfer hash. */
+/** Marks a payout as sent, recording the USDC transfer hash. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdmin(req);
   if (auth.error) return auth.error;

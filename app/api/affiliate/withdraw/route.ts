@@ -5,12 +5,12 @@ import { sql, fromMicros } from "@/lib/db";
 import { MIN_WITHDRAW } from "@/lib/affiliate";
 import { newId } from "@/lib/keys";
 
-/** Requests a USDG payout of all commission that has cleared its hold. */
+/** Requests a USDC payout of all commission that has cleared its hold. */
 export async function POST(req: Request) {
   const auth = await requireUser(req);
   if (auth.error) return auth.error;
   const { address } = await req.json().catch(() => ({}));
-  if (!isAddress(String(address ?? ""))) return NextResponse.json({ error: "Enter a valid 0x address on Robinhood Chain" }, { status: 400 });
+  if (!isAddress(String(address ?? ""))) return NextResponse.json({ error: "Enter a valid 0x address on Elysium" }, { status: 400 });
 
   const id = newId("pay");
   const amount = await sql.begin(async (tx) => {

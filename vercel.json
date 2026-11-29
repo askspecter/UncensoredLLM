@@ -1,6 +1,5 @@
 {
   "crons": [
-    { "path": "/api/cron/bcredit", "schedule": "10 0 * * *" },
     { "path": "/api/cron/bills", "schedule": "20 0 * * *" }
   ]
 }

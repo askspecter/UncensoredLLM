@@ -24,7 +24,7 @@ On Vercel: **Storage → Create Database → Neon (Postgres)** and connect it to
 `DATABASE_URL`. Supabase works too (use the pooled connection string). Then redeploy.
 
 Payments:
-- **USDG on Robinhood Chain** (chain 4663): each order asks for a unique exact amount (total + sub-cent suffix)
+- **USDC on Elysium** (chain 99901, USDC `0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65`): each order asks for a unique exact amount (total + sub-cent suffix)
   sent to `NEXT_PUBLIC_PAYMENT_ADDRESS`. The buyer pays from their Privy-connected wallet or any wallet/exchange;
   `POST /api/orders/:id/confirm` verifies the Transfer on-chain (by tx hash or by scanning logs) and credits once.
 - **Card via Whop**: `POST /api/orders` creates a Whop checkout; the signed `payment.succeeded` webhook

@@ -5,8 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { sql, toMicros, fromMicros } from "@/lib/db";
 import { ORDER_TTL_MINUTES, expireStale, failOrder, reserve, settleOrder } from "@/lib/market";
 import { createApiKey, newId } from "@/lib/keys";
-import { PAY_TO, USDG, formatUsdg, robinhood } from "@/lib/chain";
-import { latestBlock, usdgEnabled } from "@/lib/usdg";
+import { PAY_TO, USDC, formatUsdc, elysium } from "@/lib/chain";
+import { latestBlock, usdcEnabled } from "@/lib/usdc";
 import { createCheckout, whopEnabled } from "@/lib/whop";
 
 // PAYMENTS_MODE=test settles orders instantly without payment, local testing only.
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   if (!Number.isFinite(credit) || credit < MIN_PURCHASE || credit > MAX_PURCHASE) {
     return NextResponse.json({ error: `Amount must be between $${MIN_PURCHASE} and $${MAX_PURCHASE}` }, { status: 400 });
   }
-  if (!TEST_PAYMENTS && method === "usdg" && !usdgEnabled) return NextResponse.json({ error: "USDG payments are not configured yet" }, { status: 503 });
+  if (!TEST_PAYMENTS && method === "usdg" && !usdcEnabled) return NextResponse.json({ error: "USDC payments are not configured yet" }, { status: 503 });
   if (!TEST_PAYMENTS && method === "card" && !whopEnabled) return NextResponse.json({ error: "Card payments are not configured yet" }, { status: 503 });
 
   // Room for the new order: the user's oldest unpaid ones step aside instead of blocking checkout.
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
     }
   }
 
-  // USDG: ask for the total plus a random sub-cent suffix so each open order has a unique amount.
+  // USDC: ask for the total plus a random sub-cent suffix so each open order has a unique amount.
   const startBlock = (await latestBlock()) - BigInt(50);
   for (let attempt = 0; attempt < 5; attempt++) {
     const units = BigInt(cents(q.total)) * BigInt(10_000) + BigInt(randomInt(1, 10_000));
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
       await sql`UPDATE orders SET pay_units = ${units.toString()}, pay_to = ${PAY_TO!}, start_block = ${startBlock.toString()} WHERE id = ${id}`;
       return NextResponse.json({
         id, method, status: "pending", credit, total: q.total, quote: q,
-        pay: { to: PAY_TO, token: USDG, chainId: robinhood.id, units: units.toString(), amount: formatUsdg(units) },
+        pay: { to: PAY_TO, token: USDC, chainId: elysium.id, units: units.toString(), amount: formatUsdc(units) },
       }, { status: 201 });
     } catch (e) {
       if ((e as { code?: string }).code !== "23505") throw e; // unique amount collision → retry

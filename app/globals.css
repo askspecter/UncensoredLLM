@@ -1,36 +1,36 @@
 @import "tailwindcss";
 
-/* Pager OS: phosphor-on-black, LCD pixel display type, monospace UI. */
+/* Pager OS: the whole site is a pager's LCD. Dark green ink on a pale green screen, pixel display type. */
 @theme {
-  --color-ink: #070807;
-  --color-panel: #0d110c;
-  --color-panel-2: #151c13;
-  --color-line: #1c261a;
-  --color-mute: #76946f;
-  --color-bone: #dcffd4;
-  --color-ember: #a8fb28;       /* primary / logo lime */
-  --color-ember-soft: #d4ff7a;
-  --color-moss: #7cf7c8;        /* positive / discounts / mint */
-  --color-warn: #ffb347;        /* pending / amber */
-  --color-danger: #ff6b5e;
-  --color-lcd: #a9c98a;
-  --color-lcd-ink: #1c2a14;
+  --color-ink: #a9c88c;         /* the screen: page background */
+  --color-panel: #b4d298;       /* cards, a touch brighter than the screen */
+  --color-panel-2: #9dbc80;     /* pressed / selected */
+  --color-line: #84a468;
+  --color-mute: #46603a;
+  --color-bone: #1d2913;        /* LCD ink: body text */
+  --color-ember: #1d2913;       /* primary: solid ink, like the MSG chip on the pager */
+  --color-ember-soft: #2f4d1c;
+  --color-moss: #1f5f2e;        /* positive / discounts */
+  --color-warn: #7a4a00;        /* pending */
+  --color-danger: #9b2216;
+  --color-lcd: #a9c88c;
+  --color-lcd-ink: #1d2913;
   --font-sans: var(--font-sans-ui), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-pixel), var(--font-mono-ui), ui-monospace, monospace;
   --font-mono: var(--font-mono-ui), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html { color-scheme: dark; scroll-behavior: smooth; }
+html { color-scheme: light; scroll-behavior: smooth; }
 body { background: var(--color-ink); color: var(--color-bone); }
 ::selection { background: var(--color-ember); color: var(--color-ink); }
 
-/* CRT scanlines */
+/* LCD scanlines */
 .scanlines::before {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
+  background: repeating-linear-gradient(0deg, rgba(29,41,19,.05) 0 1px, transparent 1px 3px);
 }
 
-/* Pixel display type renders small; scale it up and give it a phosphor glow. */
+/* Pixel display type renders small; scale it up. */
 /* VT323's space and advance widths are wide: pull words and letters together. */
 .font-serif { font-size-adjust: 0.62; letter-spacing: 0; word-spacing: -0.3em; }
 body { letter-spacing: -0.006em; }
@@ -38,11 +38,11 @@ body { letter-spacing: -0.006em; }
 .font-serif em, h1 em, h2 em, h3 em { font-style: normal; color: var(--color-ember); }
 
 @layer components {
-.glow { background: radial-gradient(50% 60% at 50% 0%, rgba(168,251,40,.10), transparent 70%); }
+.glow { background: radial-gradient(50% 60% at 50% 0%, rgba(255,255,255,.18), transparent 70%); }
 .card { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 10px; }
 .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border-radius:8px; padding:.7rem 1.15rem; font-weight:600; font-size:.875rem; white-space:nowrap; transition: all .12s; }
 .btn-primary { background: var(--color-ember); color: var(--color-ink); border: 1px solid var(--color-ember); }
-.btn-primary:hover { background: var(--color-ember-soft); border-color: var(--color-ember-soft); box-shadow: 0 0 18px rgba(168,251,40,.35); }
+.btn-primary:hover { background: var(--color-ember-soft); border-color: var(--color-ember-soft); }
 .btn-ghost { border: 1px solid var(--color-line); color: var(--color-bone); }
 .btn-ghost:hover { border-color: var(--color-ember); color: var(--color-ember); }
 .eyebrow { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .1em; word-spacing: -0.25em; text-transform: uppercase; color: var(--color-mute); }

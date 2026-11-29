@@ -2,12 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
-import { BEEP } from "@/lib/token";
 
 const COLS = [
-  { title: "Product", links: [["/chat", "Chat"], ["/burner", "Burner"], ["/trade", "Trade"], ["/launch", "Launchpad"], ["/#buy", "Buy credits"], ["/sell", "Sell credits"], ["/bcredit", "bCREDIT"], ["/hook", "BeeperHook"], ["/models", "Models"], ["/dashboard", "Account"]] },
+  { title: "Product", links: [["/chat", "Chat"], ["/burner", "Burner"], ["/#buy", "Buy credits"], ["/sell", "Sell credits"], ["/models", "Models"], ["/dashboard", "Account"]] },
   { title: "Network", links: [["/analytics", "Analytics"], ["/leaderboard", "Leaderboard"], ["/affiliates", "Affiliates"], ["/status", "Status"]] },
-  { title: "Developers", links: [["/docs", "Docs"], ["/docs#quickstart", "Quickstart"], ["/docs#x402", "Pay per request"], ["/verify", "Proof of Bill"], ["/docs#mcp", "MCP server"], ["/docs#errors", "Errors"]] },
+  { title: "Developers", links: [["/docs", "Docs"], ["/docs#quickstart", "Quickstart"], ["/verify", "Proof of Bill"], ["/docs#mcp", "MCP server"], ["/docs#errors", "Errors"]] },
   { title: "Legal", links: [["/terms", "Terms"], ["/aup", "Acceptable use"], ["/privacy", "Privacy"]] },
 ];
 
@@ -35,8 +34,6 @@ export default function Footer() {
               Telegram
             </a>
           </div>
-          <p className="mt-4 text-xs text-mute">Official $BEEP CA</p>
-          <a href={BEEP.explorer} target="_blank" rel="noreferrer" className="mt-1 block break-all font-mono text-xs text-bone hover:text-ember">{BEEP.address}</a>
         </div>
         {COLS.map((c) => (
           <div key={c.title} className="text-sm">

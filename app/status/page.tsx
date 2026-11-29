@@ -1,7 +1,7 @@
 import PageHeader from "@/components/PageHeader";
 import { dbEnabled, sql } from "@/lib/db";
 import { gatewayEnabled } from "@/lib/gateway";
-import { latestBlock, usdgEnabled } from "@/lib/usdg";
+import { latestBlock, usdcEnabled } from "@/lib/usdc";
 import { whopEnabled } from "@/lib/whop";
 
 export const metadata = { title: "Status | Beeper" };
@@ -23,7 +23,7 @@ async function checks(): Promise<Check[]> {
   return [
     { name: "API gateway", ok: Boolean(upstream?.ok), detail: !gatewayEnabled ? "not configured" : upstream?.ok ? `model provider reachable · ${upstream.ms} ms` : "model provider unreachable" },
     { name: "Accounts & billing database", ok: Boolean(db?.ok), detail: !db ? "not configured" : db.ok ? `${db.ms} ms` : "unreachable" },
-    { name: "Robinhood Chain (USDG payments)", ok: chain.ok && usdgEnabled, detail: !usdgEnabled ? "treasury address not configured" : chain.ok ? `RPC ${chain.ms} ms` : "RPC unreachable" },
+    { name: "Elysium (USDC payments)", ok: chain.ok && usdcEnabled, detail: !usdcEnabled ? "treasury address not configured" : chain.ok ? `RPC ${chain.ms} ms` : "RPC unreachable" },
     { name: "Card payments (Whop)", ok: whopEnabled, detail: whopEnabled ? "configured" : "not configured" },
     { name: "Sign-in (Privy)", ok: Boolean(process.env.NEXT_PUBLIC_PRIVY_APP_ID), detail: process.env.NEXT_PUBLIC_PRIVY_APP_ID ? "configured" : "not configured" },
   ];
