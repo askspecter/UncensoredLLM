@@ -12,7 +12,7 @@ const pixel = VT323({ subsets: ["latin"], weight: "400", variable: "--font-pixel
 
 const SITE = process.env.SITE_URL ?? "https://usebeeper.io";
 const TITLE = "Beeper | Private, uncensored AI";
-const DESCRIPTION = "Ask anything. No filters. No trace. Uncensored chat, images and an OpenAI-compatible API. Credits 10%+ off, pay in HYPE on Elysium.";
+const DESCRIPTION = "Ask anything. No filters. No trace. Uncensored chat, images and an OpenAI-compatible API. Credits 10%+ off, pay in HYPE or by card.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

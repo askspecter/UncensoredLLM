@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useMemo } from "react";
-import { PrivyProvider, usePrivy, useWallets } from "@privy-io/react-auth";
+import { PrivyProvider, useDepositFunds, usePrivy, useWallets } from "@privy-io/react-auth";
+import { base } from "viem/chains";
 import { elysium } from "@/lib/chain";
 import { robinhood } from "@/lib/robinhood";
 
@@ -27,6 +28,10 @@ type Auth = {
   walletAddresses: string[];
   /** Sends a transaction from `from` (a connected wallet), on Elysium unless `chainId` says otherwise; resolves to the tx hash. */
   sendTx: (from: string, tx: { to: `0x${string}`; data: `0x${string}`; value?: bigint; gas?: bigint; chainId?: number }) => Promise<`0x${string}`>;
+  /** Opens Privy's card onramp to buy USDC on Base into `address`, prefilled with `usd`. */
+  buyUsdcWithCard: (address: string, usd: number) => Promise<void>;
+  /** Signs EIP-712 typed data (eth_signTypedData_v4) with the wallet `from`, on `chainId`. */
+  signTypedData: (from: string, chainId: number, typedData: Record<string, unknown>) => Promise<`0x${string}`>;
 };
 
 // Local testing without Privy: NEXT_PUBLIC_DEV_USER signs you in as that id (server needs DEV_AUTH_BYPASS=1).
@@ -49,6 +54,8 @@ const disabled: Auth = {
   walletAddresses: [],
   sendTx: async () => { throw new Error("Wallet sign-in is not configured"); },
   signMessage: async () => { throw new Error("Wallet sign-in is not configured"); },
+  buyUsdcWithCard: async () => { throw new Error("Wallet sign-in is not configured"); },
+  signTypedData: async () => { throw new Error("Wallet sign-in is not configured"); },
 };
 
 const AuthContext = createContext<Auth>(disabled);
@@ -61,6 +68,7 @@ function shorten(s: string) {
 function PrivyBridge({ children }: { children: React.ReactNode }) {
   const { ready, authenticated, user, login, logout, getAccessToken, connectWallet } = usePrivy();
   const { wallets } = useWallets();
+  const { depositFunds } = useDepositFunds();
   const wallet = wallets[0];
   const value = useMemo<Auth>(() => ({
     enabled: true,
@@ -97,7 +105,21 @@ function PrivyBridge({ children }: { children: React.ReactNode }) {
       const extra = { ...(tx.value ? { value: `0x${tx.value.toString(16)}` } : {}), ...(tx.gas ? { gas: `0x${tx.gas.toString(16)}` } : {}) };
       return (await provider.request({ method: "eth_sendTransaction", params: [{ from: w.address, to: tx.to, data: tx.data, ...extra }] })) as `0x${string}`;
     },
-  }), [ready, authenticated, user, login, logout, getAccessToken, connectWallet, wallet, wallets]);
+    buyUsdcWithCard: async (address, usd) => {
+      await depositFunds({
+        destination: { asset: "usdc", chain: "base", wallet: address },
+        fiat: { source: { assets: ["usd", "eur"], defaultAsset: "usd" }, environment: "production", defaultAmount: usd.toFixed(2) },
+      });
+    },
+    signTypedData: async (from, chainId, typedData) => {
+      const w = wallets.find((x) => x.address.toLowerCase() === from.toLowerCase());
+      if (!w) throw new Error("Connect a wallet first");
+      await w.switchChain(chainId);
+      const provider = await w.getEthereumProvider();
+      const json = JSON.stringify(typedData, (_k, v) => (typeof v === "bigint" ? v.toString() : v));
+      return (await provider.request({ method: "eth_signTypedData_v4", params: [w.address, json] })) as `0x${string}`;
+    },
+  }), [ready, authenticated, user, login, logout, getAccessToken, connectWallet, wallet, wallets, depositFunds]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
@@ -108,8 +130,10 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       appId={APP_ID}
       config={{
         loginMethods: ["google", "email", "wallet"],
-        supportedChains: [elysium, robinhood],
+        supportedChains: [elysium, base, robinhood],
         defaultChain: elysium,
+        // Email and Google sign-ins get a wallet too, so they can buy USDC by card and pay with it.
+        embeddedWallets: { ethereum: { createOnLogin: "users-without-wallets" } },
         appearance: {
           theme: "light",
           accentColor: "#1d2913",

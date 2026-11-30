@@ -7,6 +7,7 @@ import { ORDER_TTL_MINUTES, expireStale, failOrder, reserve, settleOrder } from 
 import { createApiKey, newId } from "@/lib/keys";
 import { PAY_TO, elysium, formatHype } from "@/lib/chain";
 import { hypeUsd, latestBlock, quoteWei } from "@/lib/hype";
+import { cardEnabled, cardTerms } from "@/lib/card";
 
 // PAYMENTS_MODE=test settles orders instantly without payment, local testing only.
 const TEST_PAYMENTS = process.env.PAYMENTS_MODE === "test";
@@ -20,14 +21,14 @@ export async function POST(req: Request) {
 
   const body = await req.json().catch(() => null);
   const credit = Number(body?.credit);
-  // Card checkout is paused while a new card processor is set up; HYPE on Elysium is the only rail.
-  if (body?.payment === "card") return NextResponse.json({ error: "Card payments are paused for now. Pay with HYPE on Elysium." }, { status: 503 });
-  const method = "hype" as const;
+  // HYPE on Elysium, or card: the buyer buys USDC on Base by card in Privy's onramp and signs it over (lib/card.ts).
+  const method = body?.payment === "card" ? "card" as const : "hype" as const;
   if (!Number.isFinite(credit) || credit < MIN_PURCHASE || credit > MAX_PURCHASE) {
     return NextResponse.json({ error: `Amount must be between $${MIN_PURCHASE} and $${MAX_PURCHASE}` }, { status: 400 });
   }
+  if (!TEST_PAYMENTS && method === "card" && !cardEnabled) return NextResponse.json({ error: "Card payments are not configured yet" }, { status: 503 });
   let price = 0;
-  if (!TEST_PAYMENTS) {
+  if (!TEST_PAYMENTS && method === "hype") {
     try { price = await hypeUsd(); } catch { return NextResponse.json({ error: "Could not read the HYPE price. Try again in a moment." }, { status: 503 }); }
   }
 
@@ -46,6 +47,21 @@ export async function POST(req: Request) {
   });
 
   if (TEST_PAYMENTS) return settleForTest(id, userId, credit, q.total);
+
+  if (method === "card") {
+    // USDC (6 decimals) with a sub-cent suffix, so card orders never share an amount with another open order.
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const units = BigInt(cents(q.total)) * BigInt(10_000) + BigInt(randomInt(1, 10_000));
+      try {
+        await sql`UPDATE orders SET pay_units = ${units.toString()}, pay_to = ${PAY_TO} WHERE id = ${id}`;
+        return NextResponse.json({ id, method, status: "pending", credit, total: q.total, quote: q, card: cardTerms(id, units) }, { status: 201 });
+      } catch (e) {
+        if ((e as { code?: string }).code !== "23505") throw e;
+      }
+    }
+    await failOrder(id);
+    return NextResponse.json({ error: "Busy, please try again" }, { status: 503 });
+  }
 
   // HYPE: the USD total at the current price, plus a unique suffix in the last two quoted decimals so each open
   // order asks for a different amount and a transfer maps to exactly one order.
