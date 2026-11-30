@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Chat from "./Chat";
-import PayUsdc, { type UsdcPay } from "./PayUsdc";
+import PayHype, { type HypePay } from "./PayHype";
 import { HOUSE_DISCOUNT, MAX_PURCHASE, MIN_PURCHASE, MODELS } from "@/lib/data";
 
 // The burner key lives only in this tab: closing it forgets the account unless the key was saved.
@@ -10,7 +10,7 @@ const ORDER = "beeper.burner.order";
 const PRESETS = [5, 10, 25, 50];
 const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
-type Order = { id: string; credit: number; total: number; pay: UsdcPay };
+type Order = { id: string; credit: number; total: number; pay: HypePay };
 const read = <T,>(k: string): T | null => { try { return JSON.parse(sessionStorage.getItem(k) ?? "null"); } catch { return null; } };
 const write = (k: string, v: unknown) => { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } };
 
@@ -67,7 +67,7 @@ export default function Burner() {
       const r = await fetch("/api/orders", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${k}` },
-        body: JSON.stringify({ credit: amount, payment: "usdg" }),
+        body: JSON.stringify({ credit: amount, payment: "hype" }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error ?? "Could not create the payment");
@@ -124,7 +124,7 @@ export default function Burner() {
       <h1 className="mt-3 text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-bone md:text-6xl">
         Your AI on a <span className="text-ember">burner.</span>
       </h1>
-      <p className="mt-4 text-mute">No account. No email. No wallet connect. Send USDC, get {MODELS.length} models. Close the tab and it&apos;s gone.</p>
+      <p className="mt-4 text-mute">No account. No email. No wallet connect. Send HYPE, get {MODELS.length} models. Close the tab and it&apos;s gone.</p>
 
       {phase === "pay" && order && key ? (
         <div className="card mt-8 p-5">
@@ -137,7 +137,7 @@ export default function Burner() {
             <p className="mt-2 text-[11px] text-mute">We can&apos;t recover it. Lose the key and the balance is gone.</p>
           </div>
           <p className="mt-5 text-sm text-mute">{usd(order.credit)} of AI credit for {usd(order.total)}.</p>
-          <PayUsdc orderId={order.id} pay={order.pay} onPaid={() => onPaid()} headers={headers} />
+          <PayHype orderId={order.id} pay={order.pay} onPaid={() => onPaid()} headers={headers} />
           <button onClick={() => { write(ORDER, null); setOrder(null); setPhase("start"); }} className="mt-4 text-xs text-mute underline">Change amount</button>
         </div>
       ) : (
@@ -157,10 +157,10 @@ export default function Burner() {
           </label>
           <div className="mt-4 flex items-baseline justify-between text-sm">
             <span className="text-mute">You pay about</span>
-            <span className="font-mono text-bone">{valid ? `${usd(price)} USDC` : `$${MIN_PURCHASE} to $${MAX_PURCHASE}`}</span>
+            <span className="font-mono text-bone">{valid ? `${usd(price)} in HYPE` : `$${MIN_PURCHASE} to $${MAX_PURCHASE}`}</span>
           </div>
           <button onClick={fund} disabled={!valid || busy} className="btn btn-primary mt-4 w-full disabled:opacity-50">
-            {busy ? "Creating…" : key ? "Top up with USDC" : "Create burner"}
+            {busy ? "Creating…" : key ? "Top up with HYPE" : "Create burner"}
           </button>
           {key && balance !== null && balance > 0 && <button onClick={() => setPhase("chat")} className="mt-3 w-full text-xs text-mute underline">Back to chat ({usd(balance)} left)</button>}
           {error && <p className="mt-3 text-sm text-danger">{error}</p>}
@@ -177,7 +177,7 @@ export default function Burner() {
 
       <ul className="mt-10 space-y-3 text-sm text-mute">
         <li><span className="text-bone">Nothing to sign up for.</span> The account is a random key. No email, no wallet, no name.</li>
-        <li><span className="text-bone">Pay from anywhere.</span> Any wallet or exchange that sends USDC on Elysium.</li>
+        <li><span className="text-bone">Pay from anywhere.</span> Any wallet or exchange that sends HYPE on Elysium.</li>
         <li><span className="text-bone">Gone when you close the tab.</span> Chats live in this tab only. Keep the key if you want the balance later.</li>
         <li><span className="text-bone">Works as an API key too.</span> Use it with any OpenAI-compatible SDK.</li>
       </ul>

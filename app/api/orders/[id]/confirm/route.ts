@@ -4,34 +4,39 @@ import { sql, fromMicros } from "@/lib/db";
 import { settleOrder } from "@/lib/market";
 import { createApiKey } from "@/lib/keys";
 import { explorerTx } from "@/lib/chain";
-import { findTransfer, verifyTx, type Found } from "@/lib/usdc";
+import { scanFor, verifyTx, type Found } from "@/lib/hype";
 
-/** Checks the chain for this order's USDC payment (by tx hash if given, otherwise by scanning) and settles it. */
+/** Checks Elysium for this order's HYPE payment (by tx hash if given, otherwise by scanning new blocks) and settles it. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireUser(req);
   if (auth.error) return auth.error;
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
 
-  const [o] = await sql<{ status: string; pay_units: string | null; start_block: string | null; tx_hash: string | null }[]>`
-    SELECT status, pay_units, start_block, tx_hash FROM orders WHERE id = ${id} AND user_id = ${auth.userId} AND payment_method = 'usdg'`;
+  const [o] = await sql<{ status: string; pay_units: string | null; start_block: string | null; scan_block: string | null; tx_hash: string | null }[]>`
+    SELECT status, pay_units, start_block, scan_block, tx_hash FROM orders WHERE id = ${id} AND user_id = ${auth.userId} AND payment_method = 'hype'`;
   if (!o || !o.pay_units) return NextResponse.json({ error: "Order not found" }, { status: 404 });
   if (o.status === "paid") return NextResponse.json({ status: "paid", txHash: o.tx_hash });
   // Expired orders still accept a late payment; settleOrder re-takes or covers their fills.
   if (o.status !== "pending" && o.status !== "expired") return NextResponse.json({ status: o.status });
 
-  const units = BigInt(o.pay_units);
+  const wei = BigInt(o.pay_units);
+  const start = BigInt(o.start_block ?? 0);
   let found: Found | null = null;
   try {
-    found = typeof body?.txHash === "string" && body.txHash
-      ? await verifyTx(body.txHash.trim(), units)
-      : await findTransfer(units, BigInt(o.start_block ?? 0));
+    if (typeof body?.txHash === "string" && body.txHash) found = await verifyTx(body.txHash.trim(), wei, start);
+    else {
+      const scan = await scanFor(wei, BigInt(o.scan_block ?? o.start_block ?? 0));
+      found = scan.found;
+      // Only move forward, so overlapping polls never skip blocks.
+      await sql`UPDATE orders SET scan_block = GREATEST(coalesce(scan_block, 0), ${scan.next.toString()}) WHERE id = ${id}`;
+    }
   } catch (e) {
     console.error("[confirm] rpc error", e);
     return NextResponse.json({ status: "pending", error: "Network busy, retrying…" });
   }
   if (!found) {
-    return NextResponse.json({ status: "pending", ...(body?.txHash ? { error: "That transaction isn’t a matching USDC payment (yet)." } : {}) });
+    return NextResponse.json({ status: "pending", ...(body?.txHash ? { error: "That transaction isn’t a matching HYPE payment (yet). Send the exact amount shown, on Elysium." } : {}) });
   }
 
   // Claim the tx for this order; the UNIQUE constraint stops one transfer paying for two orders.

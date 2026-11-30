@@ -1,18 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useAuth } from "./Providers";
-import PayUsdc, { type Paid, type UsdcPay } from "./PayUsdc";
+import PayHype, { type Paid, type HypePay } from "./PayHype";
 import { HOUSE_DISCOUNT, MARKET_FEE, MAX_PURCHASE, MIN_PURCHASE, type Quote } from "@/lib/data";
 
 const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 const PRESETS = [10, 25, 100, 500];
 
-type Order = { id: string; status: "paid" | "pending"; credit: number; total: number; balance?: number; apiKey?: string | null; checkoutUrl?: string | null; pay?: UsdcPay; txHash?: string };
-type Method = "usdg" | "card";
-
+type Order = { id: string; status: "paid" | "pending"; credit: number; total: number; balance?: number; apiKey?: string | null; checkoutUrl?: string | null; pay?: HypePay; txHash?: string };
 export default function BuyCard() {
   const [amount, setAmount] = useState(100);
-  const [method, setMethod] = useState<Method>("usdg");
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
@@ -48,7 +45,7 @@ export default function BuyCard() {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "content-type": "application/json", ...(await auth.authHeaders()) },
-        body: JSON.stringify({ credit: amount, payment: method === "card" ? "card" : "usdg" }),
+        body: JSON.stringify({ credit: amount, payment: "hype" }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Checkout failed");
@@ -66,14 +63,14 @@ export default function BuyCard() {
     return (
       <div className="card slidein p-6">
         <p className="eyebrow">Order {order.id}</p>
-        <h3 className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-bone">{paid ? "Credit added." : order.pay ? "Pay with USDC." : "Awaiting payment."}</h3>
+        <h3 className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-bone">{paid ? "Credit added." : order.pay ? "Pay with HYPE." : "Awaiting payment."}</h3>
         <p className="mt-2 text-sm text-mute">
           {paid
             ? <>{usd(order.credit)} of credit for {usd(order.total)}. Balance: <span className="text-bone">{usd(order.balance ?? order.credit)}</span>.</>
             : <>{usd(order.credit)} of credit for {usd(order.total)}. Credit is added as soon as the payment confirms.</>}
         </p>
         {!paid && order.pay && (
-          <PayUsdc orderId={order.id} pay={order.pay}
+          <PayHype orderId={order.id} pay={order.pay}
             onPaid={(r: Paid) => setOrder({ ...order, status: "paid", balance: r.balance, apiKey: r.apiKey, txHash: r.txHash })} />
         )}
         {order.apiKey && (
@@ -134,18 +131,15 @@ export default function BuyCard() {
           : <>Filled by Beeper at −{HOUSE_DISCOUNT * 100}%. Deeper discounts appear when users list credit on the order book.</>}
       </p>
 
-      <div className="mt-5 grid grid-cols-3 gap-2 rounded border border-line p-1 text-sm">
-        {([["usdg", "USDC"], ["card", "Card"]] as const).map(([m, label]) => (
-          <button key={m} onClick={() => setMethod(m)}
-            className={`rounded py-1.5 ${method === m ? "bg-panel-2 text-bone" : "text-mute hover:text-bone"}`}>{label}</button>
-        ))}
-      </div>
+      <p className="mt-5 flex items-center justify-between gap-3 rounded border border-line px-3 py-2 text-sm">
+        <span className="text-mute">Pay with</span><span className="font-mono text-bone">HYPE · Elysium</span>
+      </p>
 
       <button disabled={!valid || loading} onClick={checkout} className="btn btn-primary mt-4 w-full disabled:opacity-40">
-        {loading ? (method === "card" ? "Opening checkout…" : "Creating order…") : auth.enabled && !auth.authenticated ? "Sign in to buy" : valid ? `Pay ${usd(q.total)}${method === "card" ? " by card"  : " in USDC"}` : `Enter $${MIN_PURCHASE}-$${MAX_PURCHASE.toLocaleString()}`}
+        {loading ? "Creating order…" : auth.enabled && !auth.authenticated ? "Sign in to buy" : valid ? `Pay ${usd(q.total)} in HYPE` : `Enter $${MIN_PURCHASE}-$${MAX_PURCHASE.toLocaleString()}`}
       </button>
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-      <p className="mt-3 text-center text-xs text-mute">Price is held for 2 hours after you create the order. No KYC. Minimum ${MIN_PURCHASE}.</p>
+      <p className="mt-3 text-center text-xs text-mute">The HYPE amount is locked for 2 hours after you create the order. No KYC. Minimum ${MIN_PURCHASE}.</p>
     </div>
   );
 }

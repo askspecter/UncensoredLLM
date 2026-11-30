@@ -1,8 +1,7 @@
 "use client";
 import { createContext, useContext, useMemo } from "react";
 import { PrivyProvider, usePrivy, useWallets } from "@privy-io/react-auth";
-import { encodeFunctionData, erc20Abi } from "viem";
-import { USDC, elysium } from "@/lib/chain";
+import { elysium } from "@/lib/chain";
 import { robinhood } from "@/lib/robinhood";
 
 const APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
@@ -22,8 +21,8 @@ type Auth = {
   connectWallet: () => void;
   /** Signs a plain-text message with the connected wallet. */
   signMessage: (message: string) => Promise<{ address: string; signature: string }>;
-  /** Sends `units` of USDC on Elysium from the connected wallet; resolves to the tx hash. */
-  sendUsdc: (to: `0x${string}`, units: bigint) => Promise<string>;
+  /** Sends `wei` of HYPE, Elysium's native coin, to `to`; resolves to the tx hash. */
+  sendHype: (to: `0x${string}`, wei: bigint) => Promise<string>;
   /** Addresses of every connected EVM wallet. */
   walletAddresses: string[];
   /** Sends a transaction from `from` (a connected wallet), on Elysium unless `chainId` says otherwise; resolves to the tx hash. */
@@ -46,7 +45,7 @@ const disabled: Auth = {
   authHeaders: async (): Promise<Record<string, string>> => (DEV_USER ? { "x-dev-user": DEV_USER } : {}),
   walletAddress: DEV_WALLET,
   connectWallet: () => {},
-  sendUsdc: async () => { throw new Error("Wallet sign-in is not configured"); },
+  sendHype: async () => { throw new Error("Wallet sign-in is not configured"); },
   walletAddresses: [],
   sendTx: async () => { throw new Error("Wallet sign-in is not configured"); },
   signMessage: async () => { throw new Error("Wallet sign-in is not configured"); },
@@ -83,12 +82,11 @@ function PrivyBridge({ children }: { children: React.ReactNode }) {
       const signature = (await provider.request({ method: "personal_sign", params: [message, wallet.address] })) as string;
       return { address: wallet.address, signature };
     },
-    sendUsdc: async (to, units) => {
+    sendHype: async (to, wei) => {
       if (!wallet) throw new Error("Connect a wallet first");
       await wallet.switchChain(elysium.id);
       const provider = await wallet.getEthereumProvider();
-      const data = encodeFunctionData({ abi: erc20Abi, functionName: "transfer", args: [to, units] });
-      return (await provider.request({ method: "eth_sendTransaction", params: [{ from: wallet.address, to: USDC, data }] })) as string;
+      return (await provider.request({ method: "eth_sendTransaction", params: [{ from: wallet.address, to, value: `0x${wei.toString(16)}` }] })) as string;
     },
     walletAddresses: wallets.map((w) => w.address),
     sendTx: async (from, tx) => {

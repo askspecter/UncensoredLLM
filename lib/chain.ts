@@ -1,4 +1,4 @@
-// Elysium (Kinetiq's Hyperliquid L2, chain id 99901) + USDC. Shared by client and server.
+// Elysium (Kinetiq's Hyperliquid L2, chain id 99901). Buyers pay in HYPE, its native coin. Shared by client and server.
 // Addresses from https://elysium.kinetiq.xyz/docs/contract-addresses
 import { defineChain, getAddress } from "viem";
 
@@ -18,13 +18,22 @@ export const USDC_DECIMALS = 6;
 /** Admin wallet for admin-only pages (payouts, supply restocking). */
 export const ADMIN_WALLET = getAddress(process.env.NEXT_PUBLIC_ADMIN_WALLET || process.env.NEXT_PUBLIC_HOOK_ADMIN || "0x4D08af32D60a90Eb5DE76438700F0D9A73D260d4");
 
-/** Treasury wallet that receives USDC payments. */
-export const PAY_TO = process.env.NEXT_PUBLIC_PAYMENT_ADDRESS as `0x${string}` | undefined;
+/** Treasury wallet that receives HYPE payments. NEXT_PUBLIC_HYPE_PAYMENT_ADDRESS overrides it. */
+export const PAY_TO = getAddress(process.env.NEXT_PUBLIC_HYPE_PAYMENT_ADDRESS || "0x25FD1b01228CBEfe8C17EEC3e07F5ae467088587");
+export const HYPE_DECIMALS = 18;
+/** Quotes are rounded to this many HYPE decimals; the last two of them make each open order's amount unique. */
+export const HYPE_QUOTE_DECIMALS = 6;
 
 export const explorerTx = (hash: string) => `${elysium.blockExplorers.default.url}/tx/${hash}`;
 export const explorerAddress = (a: string) => `${elysium.blockExplorers.default.url}/address/${a}`;
 
-/** 52501234 -> "52.501234" */
+/** wei -> "0.137452" (HYPE, trailing zeros kept to HYPE_QUOTE_DECIMALS) */
+export function formatHype(wei: string | bigint) {
+  const s = BigInt(wei).toString().padStart(HYPE_DECIMALS + 1, "0");
+  return `${s.slice(0, -HYPE_DECIMALS)}.${s.slice(-HYPE_DECIMALS, -HYPE_DECIMALS + HYPE_QUOTE_DECIMALS)}`;
+}
+
+/** 52501234 -> "52.501234" (USDC, used for seller and affiliate payouts) */
 export function formatUsdc(units: string | bigint) {
   const s = BigInt(units).toString().padStart(USDC_DECIMALS + 1, "0");
   return `${s.slice(0, -USDC_DECIMALS)}.${s.slice(-USDC_DECIMALS)}`;

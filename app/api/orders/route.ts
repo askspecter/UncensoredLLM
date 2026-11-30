@@ -5,9 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { sql, toMicros, fromMicros } from "@/lib/db";
 import { ORDER_TTL_MINUTES, expireStale, failOrder, reserve, settleOrder } from "@/lib/market";
 import { createApiKey, newId } from "@/lib/keys";
-import { PAY_TO, USDC, formatUsdc, elysium } from "@/lib/chain";
-import { latestBlock, usdcEnabled } from "@/lib/usdc";
-import { createCheckout, whopEnabled } from "@/lib/whop";
+import { PAY_TO, elysium, formatHype } from "@/lib/chain";
+import { hypeUsd, latestBlock, quoteWei } from "@/lib/hype";
 
 // PAYMENTS_MODE=test settles orders instantly without payment, local testing only.
 const TEST_PAYMENTS = process.env.PAYMENTS_MODE === "test";
@@ -21,12 +20,16 @@ export async function POST(req: Request) {
 
   const body = await req.json().catch(() => null);
   const credit = Number(body?.credit);
-  const method: "usdg" | "card" = body?.payment === "card" ? "card" : "usdg";
+  // Card checkout is paused while a new card processor is set up; HYPE on Elysium is the only rail.
+  if (body?.payment === "card") return NextResponse.json({ error: "Card payments are paused for now. Pay with HYPE on Elysium." }, { status: 503 });
+  const method = "hype" as const;
   if (!Number.isFinite(credit) || credit < MIN_PURCHASE || credit > MAX_PURCHASE) {
     return NextResponse.json({ error: `Amount must be between $${MIN_PURCHASE} and $${MAX_PURCHASE}` }, { status: 400 });
   }
-  if (!TEST_PAYMENTS && method === "usdg" && !usdcEnabled) return NextResponse.json({ error: "USDC payments are not configured yet" }, { status: 503 });
-  if (!TEST_PAYMENTS && method === "card" && !whopEnabled) return NextResponse.json({ error: "Card payments are not configured yet" }, { status: 503 });
+  let price = 0;
+  if (!TEST_PAYMENTS) {
+    try { price = await hypeUsd(); } catch { return NextResponse.json({ error: "Could not read the HYPE price. Try again in a moment." }, { status: 503 }); }
+  }
 
   // Room for the new order: the user's oldest unpaid ones step aside instead of blocking checkout.
   await expireStale({ id: userId, keep: MAX_OPEN_ORDERS - 1 });
@@ -44,28 +47,16 @@ export async function POST(req: Request) {
 
   if (TEST_PAYMENTS) return settleForTest(id, userId, credit, q.total);
 
-  if (method === "card") {
-    const siteUrl = process.env.SITE_URL?.replace(/\/$/, "") ?? new URL(req.url).origin;
+  // HYPE: the USD total at the current price, plus a unique suffix in the last two quoted decimals so each open
+  // order asks for a different amount and a transfer maps to exactly one order.
+  const startBlock = (await latestBlock()) - BigInt(20);
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const wei = quoteWei(q.total, price, randomInt(1, 100));
     try {
-      const co = await createCheckout({ orderId: id, usd: q.total, credit, siteUrl });
-      await sql`UPDATE orders SET provider_ref = ${`whop:${co.id}`}, checkout_url = ${co.purchase_url} WHERE id = ${id}`;
-      return NextResponse.json({ id, method, status: "pending", credit, total: q.total, quote: q, checkoutUrl: co.purchase_url }, { status: 201 });
-    } catch (e) {
-      console.error("[orders] whop checkout failed", e);
-      await failOrder(id);
-      return NextResponse.json({ error: `Could not start card checkout: ${whopReason(e)}` }, { status: 502 });
-    }
-  }
-
-  // USDC: ask for the total plus a random sub-cent suffix so each open order has a unique amount.
-  const startBlock = (await latestBlock()) - BigInt(50);
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const units = BigInt(cents(q.total)) * BigInt(10_000) + BigInt(randomInt(1, 10_000));
-    try {
-      await sql`UPDATE orders SET pay_units = ${units.toString()}, pay_to = ${PAY_TO!}, start_block = ${startBlock.toString()} WHERE id = ${id}`;
+      await sql`UPDATE orders SET pay_units = ${wei.toString()}, pay_to = ${PAY_TO}, start_block = ${startBlock.toString()}, pay_usd_per_hype = ${price} WHERE id = ${id}`;
       return NextResponse.json({
         id, method, status: "pending", credit, total: q.total, quote: q,
-        pay: { to: PAY_TO, token: USDC, chainId: elysium.id, units: units.toString(), amount: formatUsdc(units) },
+        pay: { to: PAY_TO, chainId: elysium.id, units: wei.toString(), amount: formatHype(wei), usdPerHype: price },
       }, { status: 201 });
     } catch (e) {
       if ((e as { code?: string }).code !== "23505") throw e; // unique amount collision → retry
@@ -73,16 +64,6 @@ export async function POST(req: Request) {
   }
   await failOrder(id);
   return NextResponse.json({ error: "Busy, please try again" }, { status: 503 });
-}
-
-/** Short, user-safe reason from a Whop API error (no keys or ids). */
-function whopReason(e: unknown) {
-  const msg = (e as Error).message ?? "";
-  const status = msg.match(/ (\d{3}): /)?.[1];
-  const detail = msg.match(/"message":"([^"]{1,160})"/)?.[1];
-  if (status === "401") return "Whop API key is invalid.";
-  if (status === "403") return `Whop API key is missing a permission${detail ? ` (${detail})` : ""}.`;
-  return detail ?? (status ? `Whop returned ${status}.` : "Whop is unreachable.");
 }
 
 async function settleForTest(id: string, userId: string, credit: number, total: number) {

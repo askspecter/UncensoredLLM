@@ -1,9 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./Providers";
-import { USDC, explorerTx, elysium } from "@/lib/chain";
+import { explorerTx, elysium } from "@/lib/chain";
 
-export type UsdcPay = { to: `0x${string}`; units: string; amount: string };
+/** A HYPE order: send exactly `amount` HYPE (`units` wei) to `to` on Elysium. */
+export type HypePay = { to: `0x${string}`; units: string; amount: string; usdPerHype?: number };
 export type Paid = { status: "paid"; txHash?: string; balance?: number; apiKey?: string | null };
 
 function Copy({ text, label }: { text: string; label?: string }) {
@@ -16,8 +17,8 @@ function Copy({ text, label }: { text: string; label?: string }) {
   );
 }
 
-export default function PayUsdc({ orderId, pay, onPaid, headers }: {
-  orderId: string; pay: UsdcPay; onPaid: (r: Paid) => void;
+export default function PayHype({ orderId, pay, onPaid, headers }: {
+  orderId: string; pay: HypePay; onPaid: (r: Paid) => void;
   /** Auth headers override, used by burner accounts. */
   headers?: () => Promise<Record<string, string>>;
 }) {
@@ -51,7 +52,7 @@ export default function PayUsdc({ orderId, pay, onPaid, headers }: {
     if (!auth.walletAddress) return auth.connectWallet();
     setSending(true); setNote("");
     try {
-      const hash = await auth.sendUsdc(pay.to, BigInt(pay.units));
+      const hash = await auth.sendHype(pay.to, BigInt(pay.units));
       setTxHash(hash);
       setNote("Sent. Waiting for confirmation…");
       await confirm(hash);
@@ -66,10 +67,10 @@ export default function PayUsdc({ orderId, pay, onPaid, headers }: {
       <div className="rounded-md border border-line bg-ink p-4">
         <p className="text-xs text-mute">Send exactly</p>
         <div className="mt-1 flex items-center justify-between gap-3">
-          <p className="font-mono text-2xl text-bone">{pay.amount} <span className="text-base text-mute">USDC</span></p>
+          <p className="font-mono text-2xl text-bone">{pay.amount} <span className="text-base text-mute">HYPE</span></p>
           <Copy text={pay.amount} />
         </div>
-        <p className="mt-1 text-[11px] text-mute">The last digits identify your order. Send this exact amount.</p>
+        <p className="mt-1 text-[11px] text-mute">The last digits identify your order. Send this exact amount.{pay.usdPerHype ? ` Priced at $${pay.usdPerHype.toFixed(2)} per HYPE.` : ""}</p>
       </div>
 
       <div className="rounded-md border border-line bg-ink p-4">
@@ -78,12 +79,12 @@ export default function PayUsdc({ orderId, pay, onPaid, headers }: {
           <p className="break-all font-mono text-sm text-bone">{pay.to}</p>
           <Copy text={pay.to} />
         </div>
-        <p className="mt-2 text-[11px] text-mute">Token: USDC <span className="font-mono">{USDC.slice(0, 8)}…{USDC.slice(-4)}</span>. Only send USDC on Elysium.</p>
+        <p className="mt-2 text-[11px] text-mute">Send native HYPE on Elysium (chain {elysium.id}), not on HyperEVM or Hyperliquid, and not a wrapped token.</p>
       </div>
 
       {auth.enabled && (
         <button onClick={payWithWallet} disabled={sending} className="btn btn-primary w-full disabled:opacity-50">
-          {sending ? "Confirm in your wallet…" : auth.walletAddress ? `Pay ${pay.amount} USDC with wallet` : "Connect wallet to pay"}
+          {sending ? "Confirm in your wallet…" : auth.walletAddress ? `Pay ${pay.amount} HYPE with wallet` : "Connect wallet to pay"}
         </button>
       )}
 
@@ -100,7 +101,7 @@ export default function PayUsdc({ orderId, pay, onPaid, headers }: {
             className="min-w-0 flex-1 rounded border border-line bg-ink px-4 py-2 font-mono text-xs outline-none focus:border-ember" />
           <button className="btn btn-ghost text-sm">Check</button>
         </form>
-        <p className="mt-2 text-xs text-mute">Payments are detected automatically too. Wallet payments need a little HYPE on Elysium for gas.</p>
+        <p className="mt-2 text-xs text-mute">Payments are detected automatically while this page is open. Keep a little extra HYPE for gas, and if your exchange takes a withdrawal fee out of the amount, add it so the exact amount arrives.</p>
       </details>
     </div>
   );

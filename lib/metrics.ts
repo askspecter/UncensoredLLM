@@ -35,12 +35,12 @@ export async function networkMetrics() {
              (SELECT count(*) FROM usage_logs) AS requests`,
   ]);
 
-  const purchases = emptySeries(["USDC", "Card"]);
-  const credit = emptySeries(["USDC", "Card"]);
+  const purchases = emptySeries(["Crypto", "Card"]);
+  const credit = emptySeries(["Crypto", "Card"]);
   const spend = emptySeries(["Uncensored", "Other"]);
   const tokens = emptySeries(["Uncensored", "Other"]);
   for (const o of orders) {
-    const k = o.method === "card" ? "Card" : "USDC";
+    const k = o.method === "card" ? "Card" : "Crypto";
     const p = purchases.get(o.day), c = credit.get(o.day);
     if (p) p.values[k] += Number(o.n);
     if (c) c.values[k] += Math.round(Number(o.cents) / 100);
