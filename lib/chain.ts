@@ -16,7 +16,7 @@ export const USDC = "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65" as const;
 export const USDC_DECIMALS = 6;
 
 /** Admin wallet for admin-only pages (payouts, supply restocking). */
-export const ADMIN_WALLET = getAddress(process.env.NEXT_PUBLIC_ADMIN_WALLET || process.env.NEXT_PUBLIC_HOOK_ADMIN || "0x4D08af32D60a90Eb5DE76438700F0D9A73D260d4");
+export const ADMIN_WALLET = getAddress(process.env.NEXT_PUBLIC_ADMIN_WALLET || "0x4D08af32D60a90Eb5DE76438700F0D9A73D260d4");
 
 /** Treasury wallet that receives HYPE payments. NEXT_PUBLIC_HYPE_PAYMENT_ADDRESS overrides it. */
 export const PAY_TO = getAddress(process.env.NEXT_PUBLIC_HYPE_PAYMENT_ADDRESS || "0x25FD1b01228CBEfe8C17EEC3e07F5ae467088587");
