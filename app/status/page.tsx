@@ -1,7 +1,7 @@
 import PageHeader from "@/components/PageHeader";
 import { dbEnabled, sql } from "@/lib/db";
 import { gatewayEnabled } from "@/lib/gateway";
-import { hypeUsd, latestBlock } from "@/lib/hype";
+import { okbUsd, latestBlock } from "@/lib/okb";
 
 export const metadata = { title: "Status | Beeper" };
 export const revalidate = 60;
@@ -17,14 +17,14 @@ async function checks(): Promise<Check[]> {
   const [db, chain, price, upstream] = await Promise.all([
     dbEnabled ? timed(() => sql`SELECT 1`) : null,
     timed(() => latestBlock()),
-    timed(() => hypeUsd()),
+    timed(() => okbUsd()),
     gatewayEnabled ? timed(async () => { const r = await fetch("https://openrouter.ai/api/v1/models", { cache: "no-store" }); if (!r.ok) throw new Error(); }) : null,
   ]);
   return [
     { name: "API gateway", ok: Boolean(upstream?.ok), detail: !gatewayEnabled ? "not configured" : upstream?.ok ? `model provider reachable · ${upstream.ms} ms` : "model provider unreachable" },
     { name: "Accounts & billing database", ok: Boolean(db?.ok), detail: !db ? "not configured" : db.ok ? `${db.ms} ms` : "unreachable" },
-    { name: "Elysium (HYPE payments)", ok: chain.ok, detail: chain.ok ? `RPC ${chain.ms} ms` : "RPC unreachable" },
-    { name: "HYPE price (Hyperliquid)", ok: price.ok, detail: price.ok ? `${price.ms} ms` : "unreachable, new orders wait" },
+    { name: "X Layer (OKB payments)", ok: chain.ok, detail: chain.ok ? `RPC ${chain.ms} ms` : "RPC unreachable" },
+    { name: "OKB price (OKX)", ok: price.ok, detail: price.ok ? `${price.ms} ms` : "unreachable, new orders wait" },
     { name: "Sign-in (Privy)", ok: Boolean(process.env.NEXT_PUBLIC_PRIVY_APP_ID), detail: process.env.NEXT_PUBLIC_PRIVY_APP_ID ? "configured" : "not configured" },
   ];
 }

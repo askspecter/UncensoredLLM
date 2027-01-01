@@ -1,5 +1,6 @@
 import BuyCard from "@/components/BuyCard";
 import HeroChat from "@/components/HeroChat";
+import CodeMark from "@/components/CodeMark";
 import { LiquidityBook, RecentBuys } from "@/components/Market";
 import ModelTable from "@/components/ModelTable";
 import CodeTabs from "@/components/CodeTabs";
@@ -23,7 +24,7 @@ function Section({ id, eyebrow, title, sub, children }: { id?: string; eyebrow: 
 const FEATURES = [
   { t: "No filters added", d: "Open-weight models served raw. No hidden system prompts, no refusals bolted on by us." },
   { t: "No logs", d: "We never store prompts or outputs. Only token counts and cost are kept for billing." },
-  { t: "Wallet sign-in", d: "No KYC. Sign in with a wallet, Google or email, pay with HYPE on Elysium or by card and get a key instantly." },
+  { t: "Wallet sign-in", d: "No KYC. Sign in with a wallet, Google or email, pay with OKB on X Layer or by card and get a key instantly." },
   { t: "Always 10%+ off", d: "Beeper backs every order at −10%. Users reselling unused credit push discounts deeper." },
   { t: "Unfiltered images", d: "Lustify, Chroma, Z-Image and anime models from $0.012 per image, in the chat or via the API." },
   { t: "Streaming & transparent", d: "Full streaming support. Every response reports the exact upstream model and what it cost you." },
@@ -43,30 +44,33 @@ export default function Home() {
     <main>
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="glow pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-8 pt-8 md:pt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+        <div className="dots pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_50%_0%,#000,transparent)]" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-8 pt-10 md:pt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
           <div>
-            <a href="#buy" className="inline-flex items-center gap-2 rounded border border-line bg-panel px-3 py-1.5 text-[11px] uppercase tracking-wider text-mute hover:border-ember">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-moss" /> Pay with HYPE on Elysium <span className="text-ember">→</span>
+            <a href="#buy" className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-mute hover:border-ember-soft hover:text-bone">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-moss" /> Live on X Layer · pay with OKB <span className="text-ember">→</span>
             </a>
-            <h1 className="mt-5 font-serif text-5xl uppercase leading-[0.98] text-ember sm:text-6xl lg:text-[4.1rem]">
-              Ask anything.<br />No filters.<br />No trace.
+            <h1 className="mt-6 font-serif text-[3.2rem] leading-[0.95] text-ember sm:text-7xl lg:text-[4.6rem]">
+              Ask anything.<br /><span className="text-ember-soft">Leave no trace.</span>
             </h1>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-mute">
+            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-mute">
               Your AI on a burner. Unfiltered chat and image models, zero logs, one key, with credits from the order book at 10%+ off.
             </p>
-            <div className="mt-7 grid grid-cols-2 gap-3 sm:flex">
-              <a href="/chat" className="btn btn-primary whitespace-nowrap">&gt; Chat now</a>
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:flex">
+              <a href="/chat" className="btn btn-primary whitespace-nowrap">Chat now</a>
               <a href="#buy" className="btn btn-ghost whitespace-nowrap">Buy credits</a>
             </div>
           </div>
-          <HeroChat />
+          <div className="relative">
+            <CodeMark className="pointer-events-none block h-[190px] w-[125%] sm:h-[250px] lg:h-[270px]" />
+            <div className="relative -mt-14 sm:-mt-20 lg:ml-10"><HeroChat /></div>
+          </div>
         </div>
         <div className="relative mx-auto max-w-6xl px-5">
-          <dl className="grid grid-cols-4 rounded-md border border-line bg-panel/60">
+          <dl className="grid grid-cols-4 rounded-xl border border-line bg-panel/80 backdrop-blur">
             {[[modelCount(), "models"], [`${uncensored}`, "uncensored"], ["10%+", "off"], ["0", "logs"]].map(([v, l], i) => (
               <div key={l} className={`px-3 py-3 text-center sm:px-5 sm:py-4 sm:text-left ${i ? "border-l border-line" : ""}`}>
-                <dt className="font-serif text-3xl text-ember sm:text-4xl">{v}</dt>
+                <dt className="font-serif text-2xl text-ember sm:text-4xl">{v}</dt>
                 <dd className="text-[10px] uppercase tracking-wider text-mute sm:text-[11px]">{l}</dd>
               </div>
             ))}
@@ -92,7 +96,7 @@ export default function Home() {
 
       {/* Buy */}
       <Section id="buy" eyebrow="Marketplace" title={<>Discounted credit, <em>filled live</em> from the order book.</>}
-        sub="Users resell credit they won’t use; Beeper backs every order at −10%. Your order fills from the deepest discount first. Pay with HYPE on Elysium or by card.">
+        sub="Users resell credit they won’t use; Beeper backs every order at −10%. Your order fills from the deepest discount first. Pay with OKB on X Layer or by card.">
         <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
           <BuyCard />
           <div className="grid content-start gap-5">
@@ -164,9 +168,9 @@ export default function Home() {
       {/* CTA */}
       <section className="mx-auto max-w-6xl px-5 pt-14 md:pt-24">
         <div className="card relative overflow-hidden p-10 text-center md:p-16">
-          <div className="glow pointer-events-none absolute inset-0" />
+          <div className="dots pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_50%_0%,#000,transparent)]" />
           <h2 className="relative text-3xl leading-[1.1] font-semibold tracking-[-0.035em] text-bone md:text-5xl">Start thinking. <em className="text-ember-soft">Privately.</em></h2>
-          <p className="relative mt-4 text-mute">10%+ off every top-up. Pay in HYPE or by card. Your key in under a minute.</p>
+          <p className="relative mt-4 text-mute">10%+ off every top-up. Pay in OKB or by card. Your key in under a minute.</p>
           <div className="relative mt-8 flex justify-center gap-3">
             <a href="#buy" className="btn btn-primary">Buy credits</a>
             <a href="/models" className="btn btn-ghost">Browse models</a>

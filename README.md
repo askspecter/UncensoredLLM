@@ -24,11 +24,12 @@ On Vercel: **Storage → Create Database → Neon (Postgres)** and connect it to
 `DATABASE_URL`. Supabase works too (use the pooled connection string). Then redeploy.
 
 Payments:
-- **USDC on Elysium** (chain 99901, USDC `0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65`): each order asks for a unique exact amount (total + sub-cent suffix)
-  sent to `NEXT_PUBLIC_PAYMENT_ADDRESS`. The buyer pays from their Privy-connected wallet or any wallet/exchange;
-  `POST /api/orders/:id/confirm` verifies the Transfer on-chain (by tx hash or by scanning logs) and credits once.
-- **Card via Whop**: `POST /api/orders` creates a Whop checkout; the signed `payment.succeeded` webhook
-  (`/api/payments/whop`) re-fetches the payment from Whop, checks order/amount and credits once.
+- **OKB on X Layer** (chain 196, native OKB): each order is quoted in OKB at the live OKX price, with a unique
+  suffix in the last decimals, sent to `NEXT_PUBLIC_OKB_PAYMENT_ADDRESS`. The buyer pays from their Privy wallet or any
+  wallet/exchange; `POST /api/orders/:id/confirm` finds the transfer on chain (by tx hash or by scanning new blocks) and
+  credits once.
+- **Card**: the buyer buys USDC on Base in Privy's card onramp, then signs an EIP-3009 transfer that the server
+  wallet submits (`lib/card.ts`, `POST /api/orders/:id/card`).
 - `PAYMENTS_MODE=test` settles orders instantly: local testing only.
 
 Local dev without Privy:

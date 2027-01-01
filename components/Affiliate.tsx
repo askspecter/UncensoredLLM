@@ -77,7 +77,7 @@ export function ReferralLink() {
       </div>
       {d.held > 0 && <p className="mt-2 text-center text-xs text-mute">{usd(d.held)} is in the {d.holdDays}-day hold.</p>}
       <form onSubmit={withdraw} className="mt-4 flex flex-wrap gap-2">
-        <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="0x… payout address (Elysium)"
+        <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="0x… payout address (X Layer)"
           className="min-w-0 flex-1 rounded border border-line bg-ink px-4 py-2.5 font-mono text-xs outline-none focus:border-ember" />
         <button disabled={d.available < d.minWithdraw} className="btn btn-ghost text-sm disabled:opacity-40">Withdraw {usd(d.available)}</button>
       </form>

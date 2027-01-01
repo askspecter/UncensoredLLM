@@ -4,9 +4,9 @@ import { sql, fromMicros } from "@/lib/db";
 import { settleOrder } from "@/lib/market";
 import { createApiKey } from "@/lib/keys";
 import { explorerTx } from "@/lib/chain";
-import { scanFor, verifyTx, type Found } from "@/lib/hype";
+import { scanFor, verifyTx, type Found } from "@/lib/okb";
 
-/** Checks Elysium for this order's HYPE payment (by tx hash if given, otherwise by scanning new blocks) and settles it. */
+/** Checks X Layer for this order's OKB payment (by tx hash if given, otherwise by scanning new blocks) and settles it. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireUser(req);
   if (auth.error) return auth.error;
@@ -14,7 +14,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const body = await req.json().catch(() => ({}));
 
   const [o] = await sql<{ status: string; pay_units: string | null; start_block: string | null; scan_block: string | null; tx_hash: string | null }[]>`
-    SELECT status, pay_units, start_block, scan_block, tx_hash FROM orders WHERE id = ${id} AND user_id = ${auth.userId} AND payment_method = 'hype'`;
+    SELECT status, pay_units, start_block, scan_block, tx_hash FROM orders WHERE id = ${id} AND user_id = ${auth.userId} AND payment_method = 'okb'`;
   if (!o || !o.pay_units) return NextResponse.json({ error: "Order not found" }, { status: 404 });
   if (o.status === "paid") return NextResponse.json({ status: "paid", txHash: o.tx_hash });
   // Expired orders still accept a late payment; settleOrder re-takes or covers their fills.
@@ -36,7 +36,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ status: "pending", error: "Network busy, retrying…" });
   }
   if (!found) {
-    return NextResponse.json({ status: "pending", ...(body?.txHash ? { error: "That transaction isn’t a matching HYPE payment (yet). Send the exact amount shown, on Elysium." } : {}) });
+    return NextResponse.json({ status: "pending", ...(body?.txHash ? { error: "That transaction isn’t a matching OKB payment (yet). Send the exact amount shown, on X Layer." } : {}) });
   }
 
   // Claim the tx for this order; the UNIQUE constraint stops one transfer paying for two orders.

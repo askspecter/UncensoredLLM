@@ -6,7 +6,7 @@ export const metadata = { title: "Sell unused AI credits | Beeper" };
 const STEPS = [
   ["01", "List", "Pick how much of your Beeper balance to sell and the discount you’ll accept. Minimum $10."],
   ["02", "Sell", "Buyers’ orders fill from the deepest discount first. Your credit is held in escrow until it sells."],
-  ["03", "Get paid", "You receive the sale price in USDC on Elysium. Cancel any time to get unsold credit back."],
+  ["03", "Get paid", "You receive the sale price in USDC on X Layer. Cancel any time to get unsold credit back."],
 ];
 
 export default function Sell() {

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPublicClient, erc20Abi, formatUnits, http } from "viem";
 import { base } from "viem/chains";
 import { useAuth } from "./Providers";
-import type { Paid } from "./PayHype";
+import type { Paid } from "./PayOkb";
 
 /** What the server asks the buyer to sign for a card order (lib/card.ts cardTerms). */
 export type CardTerms = {

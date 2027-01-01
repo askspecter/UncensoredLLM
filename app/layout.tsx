@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Space_Mono, VT323 } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -7,12 +7,11 @@ import Providers from "@/components/Providers";
 import RefCapture from "@/components/RefCapture";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans-ui" });
-const mono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono-ui" });
-const pixel = VT323({ subsets: ["latin"], weight: "400", variable: "--font-pixel" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-mono-ui" });
 
 const SITE = process.env.SITE_URL ?? "https://usebeeper.io";
 const TITLE = "Beeper | Private, uncensored AI";
-const DESCRIPTION = "Ask anything. No filters. No trace. Uncensored chat, images and an OpenAI-compatible API. Credits 10%+ off, pay in HYPE or by card.";
+const DESCRIPTION = "Ask anything. No filters. No trace. Uncensored chat, images and an OpenAI-compatible API. Credits 10%+ off, pay in OKB or by card.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -26,11 +25,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", site: "@usebeeper", creator: "@usebeeper", title: TITLE, description: DESCRIPTION, images: ["/og.png"] },
 };
 
-export const viewport = { themeColor: "#a9c88c" };
+export const viewport = { themeColor: "#000000" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${pixel.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="font-sans antialiased">
         <Providers>
           <RefCapture />

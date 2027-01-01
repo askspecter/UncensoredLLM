@@ -40,7 +40,7 @@ export default function AdminPayouts() {
         <div className="card p-5"><p className="text-sm text-mute">Pending payouts</p><p className="mt-1 font-serif text-4xl">{pending.length}</p></div>
         <div className="card p-5"><p className="text-sm text-mute">USDC owed to sellers</p><p className="mt-1 font-serif text-4xl">${owed.toFixed(2)}</p></div>
       </div>
-      <p className="mt-4 text-sm text-mute">Send each amount in USDC on Elysium from the treasury wallet, then paste the transaction hash to mark it paid.</p>
+      <p className="mt-4 text-sm text-mute">Send each amount in USDC on X Layer from the treasury wallet, then paste the transaction hash to mark it paid.</p>
       <div className="mt-4 space-y-3">
         {rows.length === 0 && <p className="card p-6 text-center text-mute">No payouts yet.</p>}
         {rows.map((p) => (

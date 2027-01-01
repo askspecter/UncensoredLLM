@@ -89,7 +89,7 @@ export default function SellForm() {
         </div>
 
         <div>
-          <label htmlFor="payout" className="text-sm text-mute">Payout address (USDC · Elysium)</label>
+          <label htmlFor="payout" className="text-sm text-mute">Payout address (USDC · X Layer)</label>
           <input id="payout" value={payout} onChange={(e) => setPayout(e.target.value)} placeholder="0x…"
             className="mt-2 w-full rounded-md border border-line bg-ink px-4 py-3 font-mono text-sm outline-none focus:border-ember" />
         </div>
@@ -150,7 +150,7 @@ export default function SellForm() {
               ))}
             </tbody>
           </table>
-          <p className="border-t border-line p-4 text-xs text-mute">Payouts are sent in USDC on Elysium, usually within 48 hours of a sale.</p>
+          <p className="border-t border-line p-4 text-xs text-mute">Payouts are sent in USDC on X Layer, usually within 48 hours of a sale.</p>
         </div>
       )}
     </div>

@@ -138,7 +138,7 @@ MODEL=beeper/hermes-4-405b`}</Code>
 
         <Sec id="receipts" title="Proof of Bill">
           <p>Every completion returns a receipt signed by Beeper&apos;s server wallet: model, token counts, price, time and the keccak256 of the generated text. The text itself is never stored.</p>
-          <p className="mt-3">Non-streaming responses carry it in a <code className="text-bone">receipt</code> field and the <code className="text-bone">x-beeper-receipt</code> header. Streams end with an SSE comment, <code className="text-bone">: beeper-receipt &lt;base64&gt;</code>, which OpenAI clients ignore. Each UTC day&apos;s receipts are folded into one Merkle root and written to Elysium. Check any receipt at <a href="/verify" className="text-ember-soft underline">/verify</a>, or fetch its proof from <code className="text-bone">GET /api/receipts/:id?h=&lt;outputHash&gt;</code>.</p>
+          <p className="mt-3">Non-streaming responses carry it in a <code className="text-bone">receipt</code> field and the <code className="text-bone">x-beeper-receipt</code> header. Streams end with an SSE comment, <code className="text-bone">: beeper-receipt &lt;base64&gt;</code>, which OpenAI clients ignore. Each UTC day&apos;s receipts are folded into one Merkle root and written to X Layer. Check any receipt at <a href="/verify" className="text-ember-soft underline">/verify</a>, or fetch its proof from <code className="text-bone">GET /api/receipts/:id?h=&lt;outputHash&gt;</code>.</p>
         </Sec>
 
         <Sec id="limits" title="Rate limits">

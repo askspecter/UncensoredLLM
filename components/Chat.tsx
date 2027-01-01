@@ -337,7 +337,7 @@ export default function Chat({ burnerKey, onBalance, height = "h-[calc(100dvh-4r
         <div className="flex-1 space-y-5 overflow-y-auto px-4 py-6">
           {active.messages.length === 0 && (
             <div className="mx-auto mt-16 max-w-md text-center">
-              <h2 className="font-serif text-5xl uppercase text-ember">{imageModel ? "Imagine anything." : "Ask anything."}</h2>
+              <h2 className="font-serif text-5xl text-ember">{imageModel ? "Imagine anything." : "Ask anything."}</h2>
               <p className="mt-2 text-sm text-mute">
                 {imageModel
                   ? <>Describe the image you want: {imageModel.style.toLowerCase()}. ${imageModel.perImage} per image. Prompts involving minors are blocked.</>

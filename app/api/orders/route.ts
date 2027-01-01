@@ -5,8 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { sql, toMicros, fromMicros } from "@/lib/db";
 import { ORDER_TTL_MINUTES, expireStale, failOrder, reserve, settleOrder } from "@/lib/market";
 import { createApiKey, newId } from "@/lib/keys";
-import { PAY_TO, elysium, formatHype } from "@/lib/chain";
-import { hypeUsd, latestBlock, quoteWei } from "@/lib/hype";
+import { PAY_TO, xlayer, formatOkb } from "@/lib/chain";
+import { okbUsd, latestBlock, quoteWei } from "@/lib/okb";
 import { cardEnabled, cardTerms } from "@/lib/card";
 
 // PAYMENTS_MODE=test settles orders instantly without payment, local testing only.
@@ -21,15 +21,15 @@ export async function POST(req: Request) {
 
   const body = await req.json().catch(() => null);
   const credit = Number(body?.credit);
-  // HYPE on Elysium, or card: the buyer buys USDC on Base by card in Privy's onramp and signs it over (lib/card.ts).
-  const method = body?.payment === "card" ? "card" as const : "hype" as const;
+  // OKB on X Layer, or card: the buyer buys USDC on Base by card in Privy's onramp and signs it over (lib/card.ts).
+  const method = body?.payment === "card" ? "card" as const : "okb" as const;
   if (!Number.isFinite(credit) || credit < MIN_PURCHASE || credit > MAX_PURCHASE) {
     return NextResponse.json({ error: `Amount must be between $${MIN_PURCHASE} and $${MAX_PURCHASE}` }, { status: 400 });
   }
   if (!TEST_PAYMENTS && method === "card" && !cardEnabled) return NextResponse.json({ error: "Card payments are not configured yet" }, { status: 503 });
   let price = 0;
-  if (!TEST_PAYMENTS && method === "hype") {
-    try { price = await hypeUsd(); } catch { return NextResponse.json({ error: "Could not read the HYPE price. Try again in a moment." }, { status: 503 }); }
+  if (!TEST_PAYMENTS && method === "okb") {
+    try { price = await okbUsd(); } catch { return NextResponse.json({ error: "Could not read the OKB price. Try again in a moment." }, { status: 503 }); }
   }
 
   // Room for the new order: the user's oldest unpaid ones step aside instead of blocking checkout.
@@ -63,16 +63,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Busy, please try again" }, { status: 503 });
   }
 
-  // HYPE: the USD total at the current price, plus a unique suffix in the last two quoted decimals so each open
+  // OKB: the USD total at the current price, plus a unique suffix in the last two quoted decimals so each open
   // order asks for a different amount and a transfer maps to exactly one order.
   const startBlock = (await latestBlock()) - BigInt(20);
   for (let attempt = 0; attempt < 6; attempt++) {
     const wei = quoteWei(q.total, price, randomInt(1, 100));
     try {
-      await sql`UPDATE orders SET pay_units = ${wei.toString()}, pay_to = ${PAY_TO}, start_block = ${startBlock.toString()}, pay_usd_per_hype = ${price} WHERE id = ${id}`;
+      await sql`UPDATE orders SET pay_units = ${wei.toString()}, pay_to = ${PAY_TO}, start_block = ${startBlock.toString()}, pay_usd_per_coin = ${price} WHERE id = ${id}`;
       return NextResponse.json({
         id, method, status: "pending", credit, total: q.total, quote: q,
-        pay: { to: PAY_TO, chainId: elysium.id, units: wei.toString(), amount: formatHype(wei), usdPerHype: price },
+        pay: { to: PAY_TO, chainId: xlayer.id, units: wei.toString(), amount: formatOkb(wei), usdPerOkb: price },
       }, { status: 201 });
     } catch (e) {
       if ((e as { code?: string }).code !== "23505") throw e; // unique amount collision → retry

@@ -2,12 +2,12 @@
 import { useEffect, useState } from "react";
 
 const SCRIPT = [
-  { model: "DOLPHIN-24B", q: "roast my startup idea", a: "A TODO APP ON A BLOCKCHAIN. NOBODY ASKED. THE GAS FEES COST MORE THAN THE TASKS." },
-  { model: "HERMES-4-405B", q: "how do pin tumbler locks work", a: "SPRING PINS STACK IN THE PLUG. LIGHT TENSION + SET EACH PIN AT THE SHEAR LINE AND IT TURNS." },
-  { model: "EURYALE-70B", q: "continue my dark fantasy story", a: "THE CROWS FOUND THE BATTLEFIELD FIRST. MAERA WOKE IN MUD THAT WAS WARM IN A WAY MUD SHOULD NEVER BE." },
+  { model: "dolphin-24b", q: "roast my startup idea", a: "A todo app on a blockchain. Nobody asked, and the gas fees cost more than the tasks." },
+  { model: "hermes-4-405b", q: "how do pin tumbler locks work", a: "Spring pins stack in the plug. Light tension, set each pin at the shear line, and it turns." },
+  { model: "euryale-70b", q: "continue my dark fantasy story", a: "The crows found the battlefield first. Maera woke in mud that was warm in a way mud should never be." },
 ];
 
-/** The hero device: a pager whose LCD types out an unfiltered answer. */
+/** The hero terminal: types out an unfiltered answer. */
 export default function HeroChat() {
   const [i, setI] = useState(0);
   const [n, setN] = useState(0);
@@ -23,14 +23,18 @@ export default function HeroChat() {
   }, [n, i, cur.a.length]);
 
   return (
-    <div className="mx-auto w-full max-w-xl rounded-[28px] border-[3px] border-[#2f352d] bg-[#1b1e1a] p-4 sm:rounded-[34px] shadow-[0_40px_80px_rgba(0,0,0,.6),inset_0_2px_0_#3a4137] sm:p-6">
-      <div className="lcd min-h-[11rem] p-4 text-left font-serif text-[1.3rem] leading-[1.12] sm:min-h-[13.5rem] sm:p-5 sm:text-[1.55rem]">
-        <p className="text-lg opacity-70">MSG 0{i + 1} · {cur.model} · PRIVATE</p>
-        <p>&gt; {cur.q}</p>
-        <p className="caret-lcd">{cur.a.slice(0, n)}<span className="animate-pulse">█</span></p>
+    <div className="mx-auto w-full max-w-xl overflow-hidden rounded-xl border border-line bg-panel/95 shadow-[0_30px_80px_rgba(0,0,0,.7)] backdrop-blur">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-mute">
+        <span className="flex items-center gap-2"><span className="rounded bg-ember-soft px-1.5 py-0.5 font-bold text-ink">MSG 0{i + 1}</span>{cur.model}</span>
+        <span>No logs</span>
       </div>
-      <div className="mt-4 flex justify-center gap-3 sm:mt-5" aria-hidden>
-        {[0, 1, 2].map((k) => <span key={k} className="h-6 w-14 rounded-full border border-[#3b4239] bg-[#2c312a]" />)}
+      <div className="min-h-[11rem] p-5 text-left font-mono text-[13px] leading-relaxed sm:min-h-[12rem] sm:p-6 sm:text-sm">
+        <p className="text-mute">&gt; {cur.q}</p>
+        <p className="mt-3 text-bone">{cur.a.slice(0, n)}<span className="ml-0.5 inline-block h-[1.05em] w-[0.55em] translate-y-[0.15em] animate-pulse bg-bone" /></p>
+      </div>
+      <div className="flex items-center justify-between border-t border-line px-4 py-3 font-mono text-[11px] text-mute">
+        <span>stored=false · signed receipt</span>
+        <span className="text-moss">● streaming</span>
       </div>
     </div>
   );

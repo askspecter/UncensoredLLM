@@ -1,53 +1,47 @@
 @import "tailwindcss";
 
-/* Pager OS: the whole site is a pager's LCD. Dark green ink on a pale green screen, pixel display type. */
+/* Black terminal: white and gray on black, the palette of the gray logo and the code-texture X header. */
 @theme {
-  --color-ink: #a9c88c;         /* the screen: page background */
-  --color-panel: #b4d298;       /* cards, a touch brighter than the screen */
-  --color-panel-2: #9dbc80;     /* pressed / selected */
-  --color-line: #84a468;
-  --color-mute: #46603a;
-  --color-bone: #1d2913;        /* LCD ink: body text */
-  --color-ember: #1d2913;       /* primary: solid ink, like the MSG chip on the pager */
-  --color-ember-soft: #2f4d1c;
-  --color-moss: #1f5f2e;        /* positive / discounts */
-  --color-warn: #7a4a00;        /* pending */
-  --color-danger: #9b2216;
-  --color-lcd: #a9c88c;
-  --color-lcd-ink: #1d2913;
+  --color-ink: #000000;         /* page background */
+  --color-panel: #0b0b0b;       /* cards */
+  --color-panel-2: #161616;     /* pressed / selected */
+  --color-line: #242424;
+  --color-mute: #8c8c8c;
+  --color-bone: #ededed;        /* body text */
+  --color-ember: #ffffff;       /* primary: white, like the header headline */
+  --color-ember-soft: #a7a7a7;  /* the logo's gray: links, accents */
+  --color-moss: #8fe3a8;        /* positive / discounts */
+  --color-warn: #f0c060;        /* pending */
+  --color-danger: #ff6b5e;
+  --color-lcd: #0b0b0b;
+  --color-lcd-ink: #ededed;
   --font-sans: var(--font-sans-ui), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-pixel), var(--font-mono-ui), ui-monospace, monospace;
+  --font-serif: var(--font-sans-ui), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-ui), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html { color-scheme: light; scroll-behavior: smooth; }
-body { background: var(--color-ink); color: var(--color-bone); }
+html { color-scheme: dark; scroll-behavior: smooth; }
+body { background: var(--color-ink); color: var(--color-bone); letter-spacing: -0.006em; }
 ::selection { background: var(--color-ember); color: var(--color-ink); }
 
-/* LCD scanlines */
-.scanlines::before {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60;
-  background: repeating-linear-gradient(0deg, rgba(29,41,19,.05) 0 1px, transparent 1px 3px);
-}
+/* Display type: Inter set tight, as in the header. */
+.font-serif { font-weight: 600; letter-spacing: -0.04em; }
 
-/* Pixel display type renders small; scale it up. */
-/* VT323's space and advance widths are wide: pull words and letters together. */
-.font-serif { font-size-adjust: 0.62; letter-spacing: 0; word-spacing: -0.3em; }
-body { letter-spacing: -0.006em; }
+.font-serif em, h1 em, h2 em, h3 em { font-style: normal; color: var(--color-ember-soft); }
 
-.font-serif em, h1 em, h2 em, h3 em { font-style: normal; color: var(--color-ember); }
+/* Faint dot grid behind the hero */
+.dots { background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 22px 22px; }
 
 @layer components {
-.glow { background: radial-gradient(50% 60% at 50% 0%, rgba(255,255,255,.18), transparent 70%); }
 .card { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 10px; }
 .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border-radius:8px; padding:.7rem 1.15rem; font-weight:600; font-size:.875rem; white-space:nowrap; transition: all .12s; }
 .btn-primary { background: var(--color-ember); color: var(--color-ink); border: 1px solid var(--color-ember); }
-.btn-primary:hover { background: var(--color-ember-soft); border-color: var(--color-ember-soft); }
+.btn-primary:hover { background: #d6d6d6; border-color: #d6d6d6; }
 .btn-ghost { border: 1px solid var(--color-line); color: var(--color-bone); }
-.btn-ghost:hover { border-color: var(--color-ember); color: var(--color-ember); }
+.btn-ghost:hover { border-color: var(--color-ember-soft); color: var(--color-ember); }
 .eyebrow { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .1em; word-spacing: -0.25em; text-transform: uppercase; color: var(--color-mute); }
-.eyebrow::before { content: "// "; color: var(--color-ember); }
-.lcd { background: var(--color-lcd); color: var(--color-lcd-ink); border-radius: 8px; box-shadow: inset 0 0 0 3px #7f9e63, inset 0 10px 30px rgba(0,0,0,.18); }
+.eyebrow::before { content: "// "; color: var(--color-ember-soft); }
+.lcd { background: var(--color-lcd); color: var(--color-lcd-ink); border: 1px solid var(--color-line); border-radius: 10px; }
 }
 
 input[type="range"] { accent-color: var(--color-ember); }

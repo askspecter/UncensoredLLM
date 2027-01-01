@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { Day } from "@/lib/metrics";
 
-const COLORS = ["#1d2913", "#5d7f43", "#2f4d1c", "#7a4a00"];
+const COLORS = ["#ededed", "#a7a7a7", "#5c5c5c", "#f0c060"];
 const RANGES = [7, 14, 30] as const;
 const round2 = (n: number) => Math.round(n * 100) / 100;
 

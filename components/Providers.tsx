@@ -2,7 +2,7 @@
 import { createContext, useContext, useMemo } from "react";
 import { PrivyProvider, useDepositFunds, usePrivy, useWallets } from "@privy-io/react-auth";
 import { base } from "viem/chains";
-import { elysium } from "@/lib/chain";
+import { xlayer } from "@/lib/chain";
 import { robinhood } from "@/lib/robinhood";
 
 const APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
@@ -22,11 +22,11 @@ type Auth = {
   connectWallet: () => void;
   /** Signs a plain-text message with the connected wallet. */
   signMessage: (message: string) => Promise<{ address: string; signature: string }>;
-  /** Sends `wei` of HYPE, Elysium's native coin, to `to`; resolves to the tx hash. */
-  sendHype: (to: `0x${string}`, wei: bigint) => Promise<string>;
+  /** Sends `wei` of OKB, X Layer's native coin, to `to`; resolves to the tx hash. */
+  sendOkb: (to: `0x${string}`, wei: bigint) => Promise<string>;
   /** Addresses of every connected EVM wallet. */
   walletAddresses: string[];
-  /** Sends a transaction from `from` (a connected wallet), on Elysium unless `chainId` says otherwise; resolves to the tx hash. */
+  /** Sends a transaction from `from` (a connected wallet), on X Layer unless `chainId` says otherwise; resolves to the tx hash. */
   sendTx: (from: string, tx: { to: `0x${string}`; data: `0x${string}`; value?: bigint; gas?: bigint; chainId?: number }) => Promise<`0x${string}`>;
   /** Opens Privy's card onramp to buy USDC on Base into `address`, prefilled with `usd`. */
   buyUsdcWithCard: (address: string, usd: number) => Promise<void>;
@@ -50,7 +50,7 @@ const disabled: Auth = {
   authHeaders: async (): Promise<Record<string, string>> => (DEV_USER ? { "x-dev-user": DEV_USER } : {}),
   walletAddress: DEV_WALLET,
   connectWallet: () => {},
-  sendHype: async () => { throw new Error("Wallet sign-in is not configured"); },
+  sendOkb: async () => { throw new Error("Wallet sign-in is not configured"); },
   walletAddresses: [],
   sendTx: async () => { throw new Error("Wallet sign-in is not configured"); },
   signMessage: async () => { throw new Error("Wallet sign-in is not configured"); },
@@ -90,9 +90,9 @@ function PrivyBridge({ children }: { children: React.ReactNode }) {
       const signature = (await provider.request({ method: "personal_sign", params: [message, wallet.address] })) as string;
       return { address: wallet.address, signature };
     },
-    sendHype: async (to, wei) => {
+    sendOkb: async (to, wei) => {
       if (!wallet) throw new Error("Connect a wallet first");
-      await wallet.switchChain(elysium.id);
+      await wallet.switchChain(xlayer.id);
       const provider = await wallet.getEthereumProvider();
       return (await provider.request({ method: "eth_sendTransaction", params: [{ from: wallet.address, to, value: `0x${wei.toString(16)}` }] })) as string;
     },
@@ -100,7 +100,7 @@ function PrivyBridge({ children }: { children: React.ReactNode }) {
     sendTx: async (from, tx) => {
       const w = wallets.find((x) => x.address.toLowerCase() === from.toLowerCase());
       if (!w) throw new Error(`Connect ${from.slice(0, 6)}…${from.slice(-4)} first`);
-      await w.switchChain(tx.chainId ?? elysium.id);
+      await w.switchChain(tx.chainId ?? xlayer.id);
       const provider = await w.getEthereumProvider();
       const extra = { ...(tx.value ? { value: `0x${tx.value.toString(16)}` } : {}), ...(tx.gas ? { gas: `0x${tx.gas.toString(16)}` } : {}) };
       return (await provider.request({ method: "eth_sendTransaction", params: [{ from: w.address, to: tx.to, data: tx.data, ...extra }] })) as `0x${string}`;
@@ -130,13 +130,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       appId={APP_ID}
       config={{
         loginMethods: ["google", "email", "wallet"],
-        supportedChains: [elysium, base, robinhood],
-        defaultChain: elysium,
+        supportedChains: [xlayer, base, robinhood],
+        defaultChain: xlayer,
         // Email and Google sign-ins get a wallet too, so they can buy USDC by card and pay with it.
         embeddedWallets: { ethereum: { createOnLogin: "users-without-wallets" } },
         appearance: {
-          theme: "light",
-          accentColor: "#1d2913",
+          theme: "dark",
+          accentColor: "#ededed",
           logo: "/beeper-logo.svg",
           landingHeader: "Sign in to Beeper",
           walletChainType: "ethereum-only",
